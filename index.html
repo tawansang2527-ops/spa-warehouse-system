@@ -587,10 +587,10 @@
         </div>
 
         <div class="flex items-center gap-2.5 text-xs">
-          <div onclick="openDbStatusModal()" class="cursor-pointer flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-800 text-slate-300 transition" title="สถานะฐานข้อมูล">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse flex-shrink-0"></span>
-            <span class="font-mono text-[10px] md:text-[11px] hidden sm:inline" id="topbar-sync-status">Supabase Cloud Sync: Online (565)</span>
-            <span class="font-mono text-[10px] sm:hidden text-emerald-400 font-bold">565</span>
+          <div onclick="openDbStatusModal()" class="cursor-pointer flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-800 text-slate-300 transition" title="สถานะฐานข้อมูล & Real-time Sync">
+            <span id="topbar-sync-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse flex-shrink-0"></span>
+            <span class="font-mono text-[10px] md:text-[11px] hidden sm:inline" id="topbar-sync-status">Supabase Cloud Sync: กำลังเชื่อมต่อ...</span>
+            <span class="font-mono text-[10px] sm:hidden text-emerald-400 font-bold" id="topbar-sync-status-mobile">...</span>
           </div>
 
           <div class="flex items-center gap-1.5 pl-1">
@@ -615,8 +615,8 @@
               <h3 class="text-xs md:text-sm font-bold text-white tracking-wide" id="global-bar-context">
                 ค้นหา & ปฏิบัติการข้อมูล
               </h3>
-              <span class="text-[11px] text-slate-400 hidden sm:inline font-light">
-                (เชื่อมต่อ Supabase Cloud อัตโนมัติ - 565 ธุรกรรม)
+              <span class="text-[11px] text-slate-400 hidden sm:inline font-light" id="toolbar-sync-subtext">
+                (เชื่อมต่อ Supabase Cloud Real-Time อัตโนมัติ)
               </span>
             </div>
 
@@ -1837,6 +1837,34 @@
     };
 
     // --- 3. UTILITIES ---
+    function getLocalIsoDate(d = new Date()) {
+      const dt = (d instanceof Date) ? d : new Date(d);
+      if (isNaN(dt.getTime())) {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      }
+      const yr = dt.getFullYear();
+      const mo = String(dt.getMonth() + 1).padStart(2, '0');
+      const da = String(dt.getDate()).padStart(2, '0');
+      return `${yr}-${mo}-${da}`;
+    }
+
+    function formatDateTimeCell(dateVal, row) {
+      const baseDate = (dateVal || (row && (row.record_date || row.created_at)) || '').toString().trim().slice(0, 10) || '-';
+      const createdAt = row && (row.created_at || row.updated_at);
+      if (!createdAt) return baseDate;
+      const dt = new Date(createdAt);
+      if (isNaN(dt.getTime())) return baseDate;
+
+      const timeStr = dt.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+      const createdDate = getLocalIsoDate(dt);
+      if (createdDate === baseDate || baseDate === '-') {
+        return `<span>${baseDate}</span><span style="display:block;font-size:10px;opacity:0.75;line-height:1.2;">🕒 ${timeStr} น.</span>`;
+      }
+      const createdShort = `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')} ${timeStr.slice(0, 5)}`;
+      return `<span>${baseDate}</span><span style="display:block;font-size:9.5px;opacity:0.7;line-height:1.2;">บันทึก ${createdShort} น.</span>`;
+    }
+
     function formatMoney(num) {
       if (num === null || num === undefined || isNaN(num)) return '0.00';
       return Number(num).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -1871,9 +1899,24 @@
       if (el) el.classList.remove('hide');
     }
 
+    let pendingUiRefreshAfterModal = false;
+    function isAnyModalOpen() {
+      const modalIds = ['modal-transaction-cart', 'modal-generic', 'modal-import', 'modal-logo', 'modal-db-status', 'modal-pdf-preview'];
+      const hasHtmlModal = modalIds.some(mid => {
+        const el = document.getElementById(mid);
+        return el && !el.classList.contains('hide');
+      });
+      const hasSwal = (typeof Swal !== 'undefined' && Swal.isVisible && Swal.isVisible());
+      return hasHtmlModal || hasSwal;
+    }
+
     function closeModal(id) {
       const el = document.getElementById(id);
       if (el) el.classList.add('hide');
+      if (pendingUiRefreshAfterModal && !isAnyModalOpen()) {
+        pendingUiRefreshAfterModal = false;
+        renderActivePage();
+      }
     }
 
     // --- 4. AUTO-RUNNING CODE GENERATOR ---
@@ -1910,7 +1953,15 @@
       const datePart = `${yr}${mo}${da}`;
 
       const transList = masterData.transactions || [];
-      const seq = transList.length + 1;
+      let maxSeq = transList.length;
+      transList.forEach(t => {
+        const m = (t.doc_number || '').toString().match(/-(\d+)$/);
+        if (m) {
+          const n = parseInt(m[1], 10);
+          if (!isNaN(n) && n < 1000000 && n > maxSeq) maxSeq = n;
+        }
+      });
+      const seq = maxSeq + 1;
       return `${typePrefix}${datePart}-${seq}`;
     }
 
@@ -1922,7 +1973,15 @@
       const datePart = `${yr}${mo}${da}`;
 
       const finList = masterData.financials || [];
-      const seq = (finList.length + 1).toString().padStart(4, '0');
+      let maxSeq = finList.length;
+      finList.forEach(f => {
+        const m = (f.doc_number || '').toString().match(/-(\d+)$/);
+        if (m) {
+          const n = parseInt(m[1], 10);
+          if (!isNaN(n) && n < 1000000 && n > maxSeq) maxSeq = n;
+        }
+      });
+      const seq = (maxSeq + 1).toString().padStart(4, '0');
       return `FIN${datePart}-${seq}`;
     }
 
@@ -2163,6 +2222,7 @@
     }
 
     async function performAuth(username, password, remember) {
+      if (!supabaseClient) initSupabaseClient();
       if (!username) {
         showMsg('กรุณาระบุชื่อผู้ใช้งาน', 'warning');
         return;
@@ -2431,37 +2491,51 @@
       if (window.innerWidth < 1024) {
         toggleSidebarUniversal(false);
       }
+
+      // Silently pull latest Cloud updates when switching core data views
+      if (['transactions', 'stock', 'financials', 'dashboard', 'carbon', 'products', 'customers'].includes(page)) {
+        if (typeof scheduleSilentSync === 'function') {
+          scheduleSilentSync(true, 100);
+        }
+      }
     }
 
     // --- 9. DATA SORTING, LOADING & SUPABASE LIVE SYNC ---
     function sortRecordsByLatest(list) {
       if (!list || !Array.isArray(list)) return [];
       return [...list].sort((a, b) => {
-        // Priority 1: Check date field descending (latest date first)
-        let dateA = (a.transaction_date || a.record_date || a.created_at || a.date || '').toString().trim();
-        let dateB = (b.transaction_date || b.record_date || b.created_at || b.date || '').toString().trim();
+        // Priority 1: Transaction / Record date descending (YYYY-MM-DD)
+        const dateA = (a.transaction_date || a.record_date || a.date || '').toString().trim().slice(0, 10);
+        const dateB = (b.transaction_date || b.record_date || b.date || '').toString().trim().slice(0, 10);
 
         if (dateA && dateB && dateA !== dateB) {
-          return dateB.localeCompare(dateA); // Descending (e.g. 2026 before 2022)
+          return dateB.localeCompare(dateA); // Descending (e.g. 2026-12-02 before 2026-11-27)
         }
         if (dateA && !dateB) return -1;
         if (!dateA && dateB) return 1;
 
-        // Priority 2: Check document number descending
+        // Priority 2: Exact recorded timestamp (created_at / updated_at) descending
+        const tsA = Date.parse(a.created_at || a.updated_at || '') || 0;
+        const tsB = Date.parse(b.created_at || b.updated_at || '') || 0;
+        if (tsA !== tsB) {
+          return tsB - tsA;
+        }
+
+        // Priority 3: Check document number descending
         const docA = (a.doc_number || '').toString().trim();
         const docB = (b.doc_number || '').toString().trim();
         if (docA && docB && docA !== docB) {
           return docB.localeCompare(docA, undefined, { numeric: true, sensitivity: 'base' });
         }
 
-        // Priority 3: Check product / customer / item code descending
+        // Priority 4: Check product / customer / item code descending
         const codeA = (a.product_code || a.customer_code || a.item_code || a.category_code || '').toString().trim();
         const codeB = (b.product_code || b.customer_code || b.item_code || b.category_code || '').toString().trim();
         if (codeA && codeB && codeA !== codeB) {
           return codeB.localeCompare(codeA, undefined, { numeric: true, sensitivity: 'base' });
         }
 
-        // Priority 4: Fallback to ID descending
+        // Priority 5: Fallback to ID descending
         const idA = (a.id || '').toString();
         const idB = (b.id || '').toString();
         return idB.localeCompare(idA, undefined, { numeric: true, sensitivity: 'base' });
@@ -2632,33 +2706,101 @@
       return masterData.stock;
     }
 
+    let hasCompleteTransactionsFetch = false;
+    let realtimeChannel = null;
+    let realtimeSyncTimer = null;
+    let autoPollInterval = null;
+    let isBackgroundSyncing = false;
+    let lastCloudProbeSignature = '';
+    let lastFullSyncTime = 0;
+
+    async function fetchAllTableRows(tableName) {
+      if (!supabaseClient) throw new Error('Supabase client not initialized');
+      const pageSize = 1000;
+      const rowMap = new Map();
+      const extraRows = [];
+      let from = 0;
+
+      while (true) {
+        const { data, error } = await supabaseClient
+          .from(tableName)
+          .select('*')
+          .order('id', { ascending: true })
+          .range(from, from + pageSize - 1);
+
+        if (error) throw error;
+        if (!data || data.length === 0) break;
+
+        data.forEach(r => {
+          if (r && r.id !== undefined && r.id !== null) {
+            rowMap.set(r.id, r);
+          } else if (r) {
+            extraRows.push(r);
+          }
+        });
+
+        if (data.length < pageSize) break;
+        from += pageSize;
+      }
+
+      return [...rowMap.values(), ...extraRows];
+    }
+
     async function syncStockToSupabase() {
       if (!supabaseClient || !masterData.stock || masterData.stock.length === 0) return;
+      if (!hasCompleteTransactionsFetch) {
+        console.warn('Skip syncStockToSupabase: transactions dataset is incomplete.');
+        return;
+      }
       try {
-        const { data: supaStocks } = await supabaseClient.from('stock').select('id, product_code');
-        const supaIdMap = new Map((supaStocks || []).map(s => [s.product_code, s.id]));
+        const { data: supaStocks, error: fetchErr } = await supabaseClient
+          .from('stock')
+          .select('id, product_code, qty, avg_cost, total_value, status');
+        if (fetchErr) {
+          console.warn('Supabase stock check error:', fetchErr);
+          return;
+        }
+        const supaMap = new Map((supaStocks || []).map(s => [s.product_code, s]));
 
         for (const stk of masterData.stock) {
+          const newQty = parseFloat(stk.qty) || 0;
+          const newAvgCost = parseFloat(stk.avg_cost) || 0;
+          const newTotalVal = parseFloat(stk.total_value) || 0;
+          const newStatus = stk.status || 'ปกติ';
+          const cur = supaMap.get(stk.product_code);
+
+          if (cur) {
+            const qtyDiff = Math.abs((parseFloat(cur.qty) || 0) - newQty);
+            const costDiff = Math.abs((parseFloat(cur.avg_cost) || 0) - newAvgCost);
+            const valDiff = Math.abs((parseFloat(cur.total_value) || 0) - newTotalVal);
+            const statusDiff = (cur.status || '') !== newStatus;
+            if (qtyDiff < 0.001 && costDiff < 0.01 && valDiff < 0.01 && !statusDiff) {
+              if (cur.id) stk.id = cur.id;
+              continue; // Already 100% synced in Supabase
+            }
+          }
+
           const payload = {
             product_code: stk.product_code,
             product_name: stk.product_name,
             unit: stk.unit || 'แกลลอน',
-            qty: parseFloat(stk.qty) || 0,
-            avg_cost: parseFloat(stk.avg_cost) || 0,
-            total_value: parseFloat(stk.total_value) || 0,
-            status: stk.status || 'ปกติ',
+            qty: newQty,
+            avg_cost: newAvgCost,
+            total_value: newTotalVal,
+            status: newStatus,
             reorder_point: parseFloat(stk.reorder_point) || 10,
             updated_at: new Date().toISOString()
           };
 
-          const existingId = supaIdMap.get(stk.product_code) || stk.id;
+          const existingId = (cur && cur.id) || stk.id;
           if (existingId) {
             await supabaseClient.from('stock').update(payload).eq('id', existingId);
+            stk.id = existingId;
           } else {
             const { data } = await supabaseClient.from('stock').insert([payload]).select();
             if (data && data[0]) {
               stk.id = data[0].id;
-              supaIdMap.set(stk.product_code, stk.id);
+              supaMap.set(stk.product_code, data[0]);
             }
           }
         }
@@ -2712,20 +2854,46 @@
       localStorage.setItem('spa_financials', JSON.stringify(masterData.financials));
     }
 
-    async function loadAllMasterData() {
-      showLoader('กำลังเชื่อมต่อและดึงข้อมูลทั้งหมดจาก Supabase Cloud...');
+    function buildMasterDataSignature() {
+      const tx = masterData.transactions || [];
+      const fin = masterData.financials || [];
+      const stk = masterData.stock || [];
+      const txFirst = tx[0] ? `${tx[0].id}:${tx[0].created_at}:${tx[0].qty}:${tx[0].transaction_date}` : '';
+      const finFirst = fin[0] ? `${fin[0].id}:${fin[0].created_at}:${fin[0].balance}` : '';
+      const stkHash = stk.map(s => `${s.product_code}:${s.qty}`).join('|');
+      return `${tx.length}|${txFirst}|${fin.length}|${finFirst}|${(masterData.products || []).length}|${(masterData.customers || []).length}|${stkHash}`;
+    }
+
+    async function loadAllMasterData(options = {}) {
+      if (!supabaseClient) initSupabaseClient();
+      const { silent = false } = options || {};
+      if (!silent) {
+        showLoader('กำลังเชื่อมต่อและดึงข้อมูลทั้งหมดจาก Supabase Cloud...');
+      }
       const tables = ['products', 'customers', 'categories', 'master_items', 'stock', 'transactions', 'financials', 'app_users'];
+      const prevSignature = buildMasterDataSignature();
+      const startTime = performance.now();
 
       if (supabaseClient) {
         try {
-          // Fetch complete records from all tables
-          const promises = tables.map(t => supabaseClient.from(t).select('*').limit(5000));
-          const results = await Promise.all(promises);
+          // Fetch COMPLETE records from all tables using 1000-row pagination (no 1000-row truncation!)
+          const results = await Promise.all(
+            tables.map(async (tblName) => {
+              try {
+                const data = await fetchAllTableRows(tblName);
+                return { tblName, ok: true, data };
+              } catch (err) {
+                console.warn(`Supabase paginated fetch error for ${tblName}:`, err);
+                return { tblName, ok: false, error: err };
+              }
+            })
+          );
 
-          results.forEach((res, idx) => {
-            const tblName = tables[idx];
-            if (!res.error && res.data) {
-              masterData[tblName] = sortRecordsByLatest(res.data);
+          const statusMap = {};
+          results.forEach(({ tblName, ok, data }) => {
+            statusMap[tblName] = ok;
+            if (ok && Array.isArray(data)) {
+              masterData[tblName] = sortRecordsByLatest(data);
               localStorage.setItem(`spa_${tblName}`, JSON.stringify(masterData[tblName]));
             } else {
               const cached = localStorage.getItem(`spa_${tblName}`);
@@ -2733,19 +2901,27 @@
             }
           });
 
-          // Sync stock mathematically with transactions
+          hasCompleteTransactionsFetch = !!(statusMap.transactions && statusMap.products && statusMap.stock);
+
+          // Sync stock mathematically with ALL transactions
           recalculateStockFromTransactions();
-          syncStockToSupabase();
+          if (hasCompleteTransactionsFetch) {
+            await syncStockToSupabase();
+          }
           recalculateFinancialRunningBalances();
 
+          const latencyMs = Math.max(1, Math.round(performance.now() - startTime));
           const transCount = (masterData.transactions || []).length;
-          updateMonitorMetrics(28, transCount);
+          updateMonitorMetrics(latencyMs, transCount);
+          lastFullSyncTime = Date.now();
         } catch (err) {
           console.warn('Supabase fetch error, fallback to local:', err);
-          loadFromLocalStorage();
+          hasCompleteTransactionsFetch = false;
+          if (!silent) loadFromLocalStorage();
         }
       } else {
-        loadFromLocalStorage();
+        hasCompleteTransactionsFetch = false;
+        if (!silent) loadFromLocalStorage();
       }
 
       tables.forEach(t => {
@@ -2755,15 +2931,30 @@
 
       populateDepartmentDropdown();
       populateTransTypeFilterDropdown();
-      hideLoader();
-      renderActivePage();
+      if (!silent) hideLoader();
+
+      const nextSignature = buildMasterDataSignature();
+      if (!silent || nextSignature !== prevSignature) {
+        if (silent && isAnyModalOpen()) {
+          pendingUiRefreshAfterModal = true;
+        } else {
+          renderActivePage();
+        }
+      }
+
+      initRealtimeSync();
     }
 
     function updateMonitorMetrics(latencyMs, transCount) {
+      const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
       const statEl = document.getElementById('cloud-status-text');
-      if (statEl) statEl.innerText = `Online (${transCount})`;
+      if (statEl) statEl.innerText = `Online (${transCount.toLocaleString()})`;
       const topStatEl = document.getElementById('topbar-sync-status');
-      if (topStatEl) topStatEl.innerText = `Supabase Cloud Sync: Online (${transCount})`;
+      if (topStatEl) topStatEl.innerText = `Supabase Cloud Sync: Online (${transCount.toLocaleString()}) • ${nowTime}`;
+      const topMobileEl = document.getElementById('topbar-sync-status-mobile');
+      if (topMobileEl) topMobileEl.innerText = transCount.toLocaleString();
+      const toolbarSubEl = document.getElementById('toolbar-sync-subtext');
+      if (toolbarSubEl) toolbarSubEl.innerText = `(เชื่อมต่อ Supabase Cloud Real-Time - ${transCount.toLocaleString()} ธุรกรรม • อัปเดต ${nowTime})`;
 
       const monLat = document.getElementById('db-monitor-latency');
       if (monLat) monLat.innerText = `${latencyMs} ms (ปกติ)`;
@@ -2784,8 +2975,112 @@
 
       Object.entries(tblMap).forEach(([id, cnt]) => {
         const el = document.getElementById(id);
-        if (el) el.innerText = cnt;
+        if (el) el.innerText = cnt.toLocaleString();
       });
+
+      // Also refresh page subtitle if viewing datatable
+      const descEl = document.getElementById('dt-page-desc');
+      if (descEl && tableSchemas[activePage] && document.getElementById('page-datatable') && !document.getElementById('page-datatable').classList.contains('hide')) {
+        if (activePage === 'transactions') {
+          descEl.innerText = `บันทึกการผลิตรับเข้า และการเบิกใช้เพื่อบำบัดน้ำเสียหรือจำหน่าย (${(masterData.transactions || []).length.toLocaleString()} รายการ • Real-Time Sync)`;
+        } else if (activePage === 'financials') {
+          descEl.innerText = `บันทึกรายรับจากการจำหน่าย และรายจ่ายจัดซื้อวัตถุดิบสารเคมี (${(masterData.financials || []).length.toLocaleString()} รายการ)`;
+        }
+      }
+    }
+
+    function scheduleSilentSync(forceFull = false, delayMs = 350) {
+      if (!supabaseClient || !currentUser) return;
+      if (realtimeSyncTimer) clearTimeout(realtimeSyncTimer);
+      realtimeSyncTimer = setTimeout(() => {
+        silentSyncFromSupabase(forceFull);
+      }, delayMs);
+    }
+
+    async function silentSyncFromSupabase(forceFull = false) {
+      if (!supabaseClient || !currentUser || isBackgroundSyncing || document.hidden) return;
+      if (!forceFull && Date.now() - lastFullSyncTime < 4000) return;
+
+      isBackgroundSyncing = true;
+      try {
+        let shouldReloadFull = forceFull;
+
+        if (!shouldReloadFull) {
+          // Lightweight probe: check total row counts + latest timestamps across transactions, stock, financials
+          const [txProbe, stkProbe, finProbe] = await Promise.all([
+            supabaseClient.from('transactions').select('id, created_at', { count: 'exact' }).order('created_at', { ascending: false }).limit(1),
+            supabaseClient.from('stock').select('id, updated_at', { count: 'exact' }).order('updated_at', { ascending: false }).limit(1),
+            supabaseClient.from('financials').select('id, created_at', { count: 'exact' }).order('created_at', { ascending: false }).limit(1)
+          ]);
+
+          const txTop = (txProbe.data && txProbe.data[0]) ? `${txProbe.data[0].id}:${txProbe.data[0].created_at}` : '';
+          const stkTop = (stkProbe.data && stkProbe.data[0]) ? `${stkProbe.data[0].id}:${stkProbe.data[0].updated_at}` : '';
+          const finTop = (finProbe.data && finProbe.data[0]) ? `${finProbe.data[0].id}:${finProbe.data[0].created_at}` : '';
+          const probeSig = `${txProbe.count ?? ''}|${txTop}|${stkProbe.count ?? ''}|${stkTop}|${finProbe.count ?? ''}|${finTop}`;
+
+          const localCountDiff = (typeof txProbe.count === 'number' && txProbe.count !== (masterData.transactions || []).length)
+            || (typeof finProbe.count === 'number' && finProbe.count !== (masterData.financials || []).length);
+
+          if (!lastCloudProbeSignature || probeSig !== lastCloudProbeSignature || localCountDiff) {
+            lastCloudProbeSignature = probeSig;
+            shouldReloadFull = true;
+          } else if (Date.now() - lastFullSyncTime > 45000) {
+            // Periodic full reconciliation every 45s to catch any in-place row edits in Supabase
+            shouldReloadFull = true;
+          }
+        }
+
+        if (shouldReloadFull) {
+          await loadAllMasterData({ silent: true });
+        }
+      } catch (err) {
+        console.warn('Background silent sync warning:', err);
+      } finally {
+        isBackgroundSyncing = false;
+      }
+    }
+
+    function initRealtimeSync() {
+      if (!supabaseClient) return;
+
+      // 1. Setup Supabase Realtime WebSocket subscription (if enabled on project)
+      if (!realtimeChannel) {
+        try {
+          realtimeChannel = supabaseClient
+            .channel('spa-cloud-realtime')
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'transactions' }, () => scheduleSilentSync(true, 250))
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'stock' }, () => scheduleSilentSync(true, 400))
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'financials' }, () => scheduleSilentSync(true, 300))
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'products' }, () => scheduleSilentSync(true, 500))
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'customers' }, () => scheduleSilentSync(true, 500))
+            .subscribe((status) => {
+              const dotEl = document.getElementById('topbar-sync-dot');
+              if (dotEl) {
+                dotEl.className = status === 'SUBSCRIBED'
+                  ? 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse flex-shrink-0'
+                  : 'w-2 h-2 rounded-full bg-cyan-400 animate-pulse flex-shrink-0';
+              }
+            });
+        } catch (err) {
+          console.warn('Supabase Realtime init warning:', err);
+        }
+      }
+
+      // 2. Setup fallback auto-sync timer & focus/visibility listeners (works even if Realtime publication is off)
+      if (!autoPollInterval) {
+        autoPollInterval = setInterval(() => {
+          if (!document.hidden && currentUser) {
+            silentSyncFromSupabase(false);
+          }
+        }, 10000);
+
+        window.addEventListener('focus', () => {
+          if (currentUser) scheduleSilentSync(true, 150);
+        });
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden && currentUser) scheduleSilentSync(true, 150);
+        });
+      }
     }
 
     function loadFromLocalStorage() {
@@ -4560,10 +4855,10 @@
       },
       transactions: {
         title: 'ประวัติธุรกรรม รับเข้า / จ่ายออก',
-        desc: 'บันทึกการผลิตรับเข้า และการเบิกใช้เพื่อบำบัดน้ำเสียหรือจำหน่าย (565 รายการ)',
+        desc: 'บันทึกการผลิตรับเข้า และการเบิกใช้เพื่อบำบัดน้ำเสียหรือจำหน่าย',
         columns: [
-          { key: 'transaction_date', label: 'วันที่ทำรายการ', width: '110px', mono: true },
-          { key: 'doc_number', label: 'เลขที่เอกสาร', width: '120px', mono: true },
+          { key: 'transaction_date', label: 'วันเวลาทำรายการ', width: '130px', mono: true, format: (v, row) => formatDateTimeCell(v, row) },
+          { key: 'doc_number', label: 'เลขที่เอกสาร', width: '125px', mono: true },
           { key: 'category', label: 'ประเภท', width: '90px', align: 'center', badge: true },
           { key: 'transaction_type', label: 'ลักษณะรายการ', width: '200px' },
           { key: 'product_name', label: 'ชื่อสินค้า', width: '180px', bold: true, fallback: 'item_name' },
@@ -4747,7 +5042,16 @@
       if (!schema) return;
 
       document.getElementById('dt-page-title').innerText = schema.title;
-      document.getElementById('dt-page-desc').innerText = schema.desc;
+      const liveCnt = (masterData[tableName] || []).length;
+      if (tableName === 'transactions') {
+        document.getElementById('dt-page-desc').innerText = `บันทึกการผลิตรับเข้า และการเบิกใช้เพื่อบำบัดน้ำเสียหรือจำหน่าย (${liveCnt.toLocaleString()} รายการ • Real-Time Sync)`;
+      } else if (tableName === 'financials') {
+        document.getElementById('dt-page-desc').innerText = `บันทึกรายรับจากการจำหน่าย และรายจ่ายจัดซื้อวัตถุดิบสารเคมี (${liveCnt.toLocaleString()} รายการ)`;
+      } else if (tableName === 'customers') {
+        document.getElementById('dt-page-desc').innerText = `ทะเบียนหน่วยงานภายในโรงพยาบาลและลูกค้าภายนอก (${liveCnt.toLocaleString()} รายการ)`;
+      } else {
+        document.getElementById('dt-page-desc').innerText = schema.desc;
+      }
       
       const singleBtn = document.getElementById('dt-btn-single-add');
       const transBtns = document.getElementById('dt-trans-buttons');
@@ -4866,7 +5170,7 @@
                 if ((val === undefined || val === null) && col.fallback) {
                   val = item[col.fallback];
                 }
-                let displayVal = col.format ? col.format(val) : (val !== undefined && val !== null ? val : '-');
+                let displayVal = col.format ? col.format(val, item) : (val !== undefined && val !== null ? val : '-');
                 
                 let cls = '';
                 if (col.mono) cls += ' font-mono';
@@ -5538,7 +5842,7 @@
           if (isAdd && f.autoCode) {
             val = f.autoCode();
           } else if (f.defaultToday) {
-            val = new Date().toISOString().slice(0, 10);
+            val = getLocalIsoDate();
           } else if (f.defaultUser && currentUser) {
             val = currentUser.full_name || currentUser.username;
           } else if (f.default !== undefined) {
@@ -5839,8 +6143,7 @@
         if (iconEl) iconEl.className = 'fas fa-arrow-up text-blue-400';
       }
 
-      const d = new Date();
-      document.getElementById('cart-trans-date').value = d.toISOString().slice(0, 10);
+      document.getElementById('cart-trans-date').value = getLocalIsoDate();
 
       const docCode = generateDocNumber(isInbound ? 'IN' : 'OUT');
       document.getElementById('cart-doc-number').value = docCode;
@@ -5940,7 +6243,7 @@
         if (iconEl) iconEl.className = 'fas fa-pen text-amber-400';
       }
 
-      const dStr = targetRecord.transaction_date ? targetRecord.transaction_date.slice(0, 10) : new Date().toISOString().slice(0, 10);
+      const dStr = targetRecord.transaction_date ? targetRecord.transaction_date.slice(0, 10) : getLocalIsoDate();
       document.getElementById('cart-trans-date').value = dStr;
       document.getElementById('cart-doc-number').value = targetRecord.doc_number || '';
       document.getElementById('cart-doc-number-txt').innerText = targetRecord.doc_number || '(ไม่มีเลขที่)';
@@ -6485,7 +6788,7 @@
       }
 
       const customerName = document.getElementById('cart-customer').value;
-      const transDate = document.getElementById('cart-trans-date').value || new Date().toISOString().slice(0, 10);
+      const transDate = document.getElementById('cart-trans-date').value || getLocalIsoDate();
       const category = document.getElementById('cart-category').value || (currentCartMode === 'inbound' ? 'รับเข้า' : 'จ่ายออก');
       const docNumber = document.getElementById('cart-doc-number').value || generateDocNumber(currentCartMode === 'inbound' ? 'IN' : 'OUT');
       const transType = document.getElementById('cart-trans-type').value;
@@ -6514,6 +6817,7 @@
       showLoader(isEditingCart ? 'กำลังอัปเดตข้อมูลไปยัง Supabase Cloud...' : 'กำลังบันทึกรายการลง Supabase Cloud...');
 
       try {
+        if (!supabaseClient) initSupabaseClient();
         if (!supabaseClient) {
           throw new Error('ไม่พบการเชื่อมต่อฐานข้อมูล Supabase Cloud กรุณาตรวจสอบอินเทอร์เน็ตหรือรีเฟรชหน้าจอ');
         }
@@ -6590,6 +6894,16 @@
           localStorage.setItem('spa_transactions', JSON.stringify(masterData.transactions));
 
           // RECALCULATE EXACT STOCK & SYNC TO SUPABASE
+          if (!hasCompleteTransactionsFetch) {
+            try {
+              const allTx = await fetchAllTableRows('transactions');
+              if (Array.isArray(allTx) && allTx.length > 0) {
+                masterData.transactions = sortRecordsByLatest(allTx);
+                localStorage.setItem('spa_transactions', JSON.stringify(masterData.transactions));
+                hasCompleteTransactionsFetch = true;
+              }
+            } catch (e) {}
+          }
           recalculateStockFromTransactions();
           await syncStockToSupabase();
 
@@ -6647,8 +6961,23 @@
             throw new Error('ไม่ได้รับข้อมูลยืนยันจาก Supabase Cloud หลังการบันทึก');
           }
 
-          if (!masterData.transactions) masterData.transactions = [];
-          masterData.transactions = sortRecordsByLatest([...data, ...masterData.transactions]);
+          if (!hasCompleteTransactionsFetch) {
+            try {
+              const allTx = await fetchAllTableRows('transactions');
+              if (Array.isArray(allTx) && allTx.length > 0) {
+                masterData.transactions = sortRecordsByLatest(allTx);
+                hasCompleteTransactionsFetch = true;
+              } else {
+                masterData.transactions = sortRecordsByLatest([...data, ...(masterData.transactions || [])]);
+              }
+            } catch (e) {
+              masterData.transactions = sortRecordsByLatest([...data, ...(masterData.transactions || [])]);
+            }
+          } else {
+            if (!masterData.transactions) masterData.transactions = [];
+            const dataIds = new Set(data.map(r => r.id));
+            masterData.transactions = sortRecordsByLatest([...data, ...masterData.transactions.filter(r => !dataIds.has(r.id))]);
+          }
           localStorage.setItem('spa_transactions', JSON.stringify(masterData.transactions));
 
           // RECALCULATE EXACT STOCK & SYNC TO SUPABASE
@@ -6696,6 +7025,7 @@
       if (navStock) navStock.innerText = (masterData.stock || []).length;
       const navTrans = document.getElementById('nav-count-transactions');
       if (navTrans) navTrans.innerText = (masterData.transactions || []).length;
+      updateMonitorMetrics(28, (masterData.transactions || []).length);
 
       renderActivePage();
 
@@ -6849,7 +7179,7 @@
         }
         if (activePage === 'transactions' || activePage === 'stock' || activePage === 'products') {
           recalculateStockFromTransactions();
-          syncStockToSupabase();
+          await syncStockToSupabase();
         }
 
         masterData[activePage] = sortRecordsByLatest(masterData[activePage]);
@@ -6858,6 +7188,7 @@
         // Update nav counter
         const navEl = document.getElementById(`nav-count-${activePage}`);
         if (navEl) navEl.innerText = masterData[activePage].length;
+        updateMonitorMetrics(28, (masterData.transactions || []).length);
 
         hideLoader();
         closeModal('modal-generic');
@@ -6904,7 +7235,10 @@
           try {
             if (supabaseClient && tableSchemas[activePage]) {
               const { error } = await supabaseClient.from(activePage).delete().eq('id', id);
-              if (error) console.warn('Supabase delete error:', error);
+              if (error) {
+                console.error('Supabase delete error:', error);
+                throw new Error(error.message || 'ไม่สามารถลบข้อมูลออกจาก Supabase Cloud ได้');
+              }
             }
             masterData[activePage] = (masterData[activePage] || []).filter(r => r.id !== id);
             if (tableStates[activePage]) {
@@ -6916,7 +7250,7 @@
             }
             if (activePage === 'transactions' || activePage === 'stock' || activePage === 'products') {
               recalculateStockFromTransactions();
-              syncStockToSupabase();
+              await syncStockToSupabase();
             }
 
             localStorage.setItem(`spa_${activePage}`, JSON.stringify(masterData[activePage]));
@@ -6924,6 +7258,7 @@
             // Update nav counter
             const navEl = document.getElementById(`nav-count-${activePage}`);
             if (navEl) navEl.innerText = masterData[activePage].length;
+            updateMonitorMetrics(28, (masterData.transactions || []).length);
 
             hideLoader();
             showMsg('ลบข้อมูลออกจากหน้าเว็บและฐานข้อมูลเรียบร้อยแล้ว', 'success');
@@ -6969,7 +7304,10 @@
               for (let i = 0; i < ids.length; i += 50) {
                 const chunk = ids.slice(i, i + 50);
                 const { error } = await supabaseClient.from(activePage).delete().in('id', chunk);
-                if (error) console.warn('Supabase bulk delete chunk error:', error);
+                if (error) {
+                  console.error('Supabase bulk delete chunk error:', error);
+                  throw new Error(error.message || 'ไม่สามารถลบข้อมูลบางส่วนออกจาก Supabase Cloud ได้');
+                }
               }
             }
             masterData[activePage] = (masterData[activePage] || []).filter(r => !state.selected.has(r.id));
@@ -6980,7 +7318,7 @@
             }
             if (activePage === 'transactions' || activePage === 'stock' || activePage === 'products') {
               recalculateStockFromTransactions();
-              syncStockToSupabase();
+              await syncStockToSupabase();
             }
 
             localStorage.setItem(`spa_${activePage}`, JSON.stringify(masterData[activePage]));
@@ -6988,6 +7326,7 @@
             // Update nav counter
             const navEl = document.getElementById(`nav-count-${activePage}`);
             if (navEl) navEl.innerText = masterData[activePage].length;
+            updateMonitorMetrics(28, (masterData.transactions || []).length);
 
             hideLoader();
             showMsg(`ลบ ${count} รายการออกจากหน้าเว็บและฐานข้อมูลสำเร็จ!`, 'success');
@@ -7823,7 +8162,7 @@ GRANT ALL ON TABLE app_users TO anon, authenticated, service_role;`;
                     ${schema.columns.map(c => {
                       let v = row[c.key];
                       if ((v === undefined || v === null) && c.fallback) v = row[c.fallback];
-                      let displayVal = c.format ? c.format(v) : (v !== undefined && v !== null ? v : '-');
+                      let displayVal = c.format ? c.format(v, row) : (v !== undefined && v !== null ? v : '-');
                       let cellStyle = `padding: 4px; text-align: ${c.align || 'left'};`;
                       if (c.mono) cellStyle += ' font-family: monospace;';
                       if (c.bold) cellStyle += ' font-weight: 600; color: #0f172a;';
@@ -8023,13 +8362,13 @@ GRANT ALL ON TABLE app_users TO anon, authenticated, service_role;`;
     };
 
     function parseFlexibleDate(val) {
-      if (!val && val !== 0) return new Date().toISOString().slice(0, 10);
+      if (!val && val !== 0) return getLocalIsoDate();
       if (typeof val === 'number') {
         const date = new Date(Math.round((val - 25569) * 86400 * 1000));
-        return !isNaN(date.getTime()) ? date.toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10);
+        return !isNaN(date.getTime()) ? getLocalIsoDate(date) : getLocalIsoDate();
       }
       const str = String(val).trim();
-      if (!str) return new Date().toISOString().slice(0, 10);
+      if (!str) return getLocalIsoDate();
       if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
         return str.slice(0, 10);
       }
@@ -8050,9 +8389,9 @@ GRANT ALL ON TABLE app_users TO anon, authenticated, service_role;`;
       }
       const dt = new Date(str);
       if (!isNaN(dt.getTime())) {
-        return dt.toISOString().slice(0, 10);
+        return getLocalIsoDate(dt);
       }
-      return new Date().toISOString().slice(0, 10);
+      return getLocalIsoDate();
     }
 
     function normalizeImportRow(rawRow, tableName) {
@@ -8087,7 +8426,7 @@ GRANT ALL ON TABLE app_users TO anon, authenticated, service_role;`;
       }
 
       if (tableName === 'financials') {
-        if (!clean.transaction_date) clean.transaction_date = new Date().toISOString().slice(0, 10);
+        if (!clean.transaction_date) clean.transaction_date = getLocalIsoDate();
         if (!clean.doc_number) clean.doc_number = generateFinDocNumber();
         clean.income = cleanNum(clean.income, 0);
         clean.expense = cleanNum(clean.expense, 0);
@@ -8113,7 +8452,7 @@ GRANT ALL ON TABLE app_users TO anon, authenticated, service_role;`;
           clean.recorded_by = currentUser ? (currentUser.full_name || currentUser.username) : 'แสงตะวัน ชาวเขา';
         }
       } else if (tableName === 'transactions') {
-        if (!clean.transaction_date) clean.transaction_date = new Date().toISOString().slice(0, 10);
+        if (!clean.transaction_date) clean.transaction_date = getLocalIsoDate();
         clean.qty = cleanNum(clean.qty, 1);
         clean.unit_price = cleanNum(clean.unit_price, 100);
         clean.total_value = cleanNum(clean.total_value, clean.qty * clean.unit_price);
@@ -8336,11 +8675,12 @@ GRANT ALL ON TABLE app_users TO anon, authenticated, service_role;`;
 
         if (activePage === 'transactions' || activePage === 'products' || activePage === 'stock') {
           recalculateStockFromTransactions();
-          syncStockToSupabase();
+          await syncStockToSupabase();
         }
         if (activePage === 'financials') {
           recalculateFinancialRunningBalances();
         }
+        updateMonitorMetrics(28, (masterData.transactions || []).length);
 
         renderActivePage();
       } catch (err) {
@@ -8350,8 +8690,8 @@ GRANT ALL ON TABLE app_users TO anon, authenticated, service_role;`;
       }
     }
 
-    function refreshData() {
-      loadAllMasterData();
+    async function refreshData() {
+      await loadAllMasterData({ silent: false });
       showMsg('ดึงข้อมูลล่าสุดจาก Supabase Cloud สำเร็จ!');
     }
 
