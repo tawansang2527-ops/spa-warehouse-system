@@ -1327,7 +1327,7 @@
       <div class="flex-1 overflow-y-auto custom-scrollbar my-4 space-y-4 text-xs pr-1">
         
         <!-- Section 1: Header / Details Box -->
-        <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-3 shadow-inner">
+        <div class="relative z-30 p-4 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-3 shadow-inner">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             
             <!-- ประเภททำรายการ -->
@@ -1341,20 +1341,38 @@
             </div>
 
             <!-- หน่วยงาน / ลูกค้า -->
-            <div>
+            <div id="cart-customer-picker-wrap" class="relative">
               <label class="block text-xs font-semibold text-amber-300 mb-1.5 flex items-center gap-1.5">
                 <i class="fas fa-hospital-user text-amber-400"></i> หน่วยงาน / แผนก / ลูกค้า <span class="text-rose-400">*</span>
               </label>
               <div class="flex items-center gap-1.5">
-                <select id="cart-customer" class="glass-input flex-1 px-3.5 py-2.5 rounded-xl text-xs text-white font-medium bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none truncate">
+                <select id="cart-customer" class="glass-input flex-1 min-w-0 px-3.5 py-2.5 rounded-xl text-xs text-white font-medium bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none truncate">
                   <!-- Populated from customers -->
                 </select>
+                <button type="button" id="btn-cart-cust-search" onclick="toggleCartCustomerSearch(event)" title="ค้นหารายชื่อหน่วยงาน / แผนก / ลูกค้า" class="h-9 px-3 rounded-xl bg-emerald-950/70 hover:bg-emerald-900/90 border border-emerald-500/60 hover:border-emerald-400 text-emerald-300 text-xs font-semibold flex items-center gap-1.5 flex-shrink-0 transition shadow-sm whitespace-nowrap">
+                  <i class="fas fa-search text-[11px]"></i> <span>ค้นหา</span>
+                </button>
                 <button type="button" onclick="quickAddCustomer()" title="เพิ่มหน่วยงาน/ลูกค้าใหม่" class="w-9 h-9 rounded-xl bg-blue-600 hover:bg-blue-500 text-white flex items-center justify-center text-xs flex-shrink-0 transition shadow-sm">
                   <i class="fas fa-plus"></i>
                 </button>
                 <button type="button" onclick="quickEditCustomer()" title="จัดการทะเบียนหน่วยงาน" class="w-9 h-9 rounded-xl bg-amber-600 hover:bg-amber-500 text-white flex items-center justify-center text-xs flex-shrink-0 transition shadow-sm">
                   <i class="fas fa-pen"></i>
                 </button>
+              </div>
+              <!-- Floating Search Dropdown Panel for Customers -->
+              <div id="cart-customer-search-panel" class="hide absolute left-0 right-0 top-full mt-1.5 z-50 rounded-2xl bg-slate-900 border border-emerald-500/50 shadow-2xl p-2.5 space-y-2">
+                <div class="relative flex items-center gap-1.5">
+                  <i class="fas fa-search text-emerald-400 text-xs absolute left-3 pointer-events-none"></i>
+                  <input type="text" id="cart-customer-search-input" oninput="filterCartCustomerOptions(this.value)" onkeydown="onCartSearchKeyDown(event, 'customer')" placeholder="พิมพ์ค้นหาชื่อหน่วยงาน / แผนก / ลูกค้า / รหัส..." class="w-full pl-8 pr-8 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-400 text-xs text-white placeholder-slate-500 focus:outline-none">
+                  <button type="button" onclick="clearCartCustomerSearch()" title="ล้างคำค้นหา" class="absolute right-2.5 text-slate-400 hover:text-white text-xs p-1">
+                    <i class="fas fa-times"></i>
+                  </button>
+                </div>
+                <div class="flex items-center justify-between text-[10px] text-slate-400 px-1">
+                  <span id="cart-customer-search-count">ทั้งหมด 0 รายการ</span>
+                  <span>กด ↑ ↓ เลือก หรือ Enter เพื่อยืนยัน</span>
+                </div>
+                <div id="cart-customer-search-list" class="max-h-56 overflow-y-auto custom-scrollbar divide-y divide-slate-800/70 rounded-xl border border-slate-800 bg-slate-950/90"></div>
               </div>
             </div>
 
@@ -1391,20 +1409,38 @@
           <!-- Product Picker Row -->
           <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-2.5 items-end">
             
-            <div class="md:col-span-3">
+            <div id="cart-prod-picker-wrap" class="md:col-span-3 relative z-20">
               <label class="block text-xs font-semibold text-emerald-300 mb-1.5 flex items-center justify-between">
                 <span class="flex items-center gap-1.5"><i class="fas fa-flask text-emerald-400"></i> ค้นหาสินค้า (แสดงสต๊อกคงเหลือ) <span class="text-rose-400">*</span></span>
               </label>
               <div class="flex items-center gap-1.5">
-                <select id="cart-prod-select" onchange="onCartProductSelected(this)" class="glass-input flex-1 px-3.5 py-2.5 rounded-xl text-xs text-white font-medium bg-slate-900 border border-slate-700 focus:border-emerald-400 focus:outline-none truncate">
+                <select id="cart-prod-select" onchange="onCartProductSelected(this)" class="glass-input flex-1 min-w-0 px-3.5 py-2.5 rounded-xl text-xs text-white font-medium bg-slate-900 border border-slate-700 focus:border-emerald-400 focus:outline-none truncate">
                   <!-- Populated from products/stock -->
                 </select>
+                <button type="button" id="btn-cart-prod-search" onclick="toggleCartProductSearch(event)" title="ค้นหารายชื่อหรือรหัสสินค้า" class="h-9 px-3 rounded-xl bg-emerald-950/70 hover:bg-emerald-900/90 border border-emerald-500/60 hover:border-emerald-400 text-emerald-300 text-xs font-semibold flex items-center gap-1.5 flex-shrink-0 transition shadow-sm whitespace-nowrap">
+                  <i class="fas fa-search text-[11px]"></i> <span>ค้นหา</span>
+                </button>
                 <button type="button" onclick="quickAddProduct()" title="เพิ่มสินค้าใหม่" class="w-9 h-9 rounded-xl bg-blue-600 hover:bg-blue-500 text-white flex items-center justify-center text-xs flex-shrink-0 transition shadow-sm">
                   <i class="fas fa-plus"></i>
                 </button>
                 <button type="button" onclick="quickEditProduct()" title="จัดการทะเบียนสินค้า" class="w-9 h-9 rounded-xl bg-amber-600 hover:bg-amber-500 text-white flex items-center justify-center text-xs flex-shrink-0 transition shadow-sm">
                   <i class="fas fa-pen"></i>
                 </button>
+              </div>
+              <!-- Floating Search Dropdown Panel for Products -->
+              <div id="cart-prod-search-panel" class="hide absolute left-0 right-0 top-full mt-1.5 z-50 rounded-2xl bg-slate-900 border border-emerald-500/50 shadow-2xl p-2.5 space-y-2">
+                <div class="relative flex items-center gap-1.5">
+                  <i class="fas fa-search text-emerald-400 text-xs absolute left-3 pointer-events-none"></i>
+                  <input type="text" id="cart-prod-search-input" oninput="filterCartProductOptions(this.value)" onkeydown="onCartSearchKeyDown(event, 'product')" placeholder="พิมพ์ค้นหาชื่อสินค้า / รหัส BIO-..." class="w-full pl-8 pr-8 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-400 text-xs text-white placeholder-slate-500 focus:outline-none">
+                  <button type="button" onclick="clearCartProductSearch()" title="ล้างคำค้นหา" class="absolute right-2.5 text-slate-400 hover:text-white text-xs p-1">
+                    <i class="fas fa-times"></i>
+                  </button>
+                </div>
+                <div class="flex items-center justify-between text-[10px] text-slate-400 px-1">
+                  <span id="cart-prod-search-count">ทั้งหมด 0 รายการ</span>
+                  <span>กด ↑ ↓ เลือก หรือ Enter เพื่อยืนยัน</span>
+                </div>
+                <div id="cart-prod-search-list" class="max-h-56 overflow-y-auto custom-scrollbar divide-y divide-slate-800/70 rounded-xl border border-slate-800 bg-slate-950/90"></div>
               </div>
               <div id="cart-stock-status-badge" class="text-[11px] font-semibold text-slate-400 mt-1 flex items-center gap-1.5">
                 <i class="fas fa-cubes"></i> <span>เลือกสินค้าเพื่อตรวจสอบสต๊อกคงเหลือ</span>
@@ -6670,6 +6706,7 @@
       }
 
       updateCartStockStatusBadge(0, '', '', false);
+      closeAllCartSearchPanels(true);
       renderCartTable();
       openModal('modal-transaction-cart');
     }
@@ -6778,9 +6815,275 @@
         originalRecord: { ...r }
       }));
 
+      closeAllCartSearchPanels(true);
       renderCartTable();
       openModal('modal-transaction-cart');
     }
+
+    let cartCustActiveIdx = -1;
+    let cartProdActiveIdx = -1;
+
+    function highlightSearchMatch(text, tokens) {
+      const safe = escapeHtmlAttr(text || '');
+      const cleanTokens = (tokens || []).filter(Boolean);
+      if (cleanTokens.length === 0) return safe;
+      const pattern = cleanTokens
+        .slice()
+        .sort((a, b) => b.length - a.length)
+        .map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+        .join('|');
+      if (!pattern) return safe;
+      return safe.replace(new RegExp(`(${pattern})`, 'gi'), '<mark class="bg-emerald-500/35 text-emerald-200 rounded px-0.5">$1</mark>');
+    }
+
+    function closeAllCartSearchPanels(resetInputs = false) {
+      const custPanel = document.getElementById('cart-customer-search-panel');
+      const prodPanel = document.getElementById('cart-prod-search-panel');
+      if (custPanel) custPanel.classList.add('hide');
+      if (prodPanel) prodPanel.classList.add('hide');
+      cartCustActiveIdx = -1;
+      cartProdActiveIdx = -1;
+      if (resetInputs) {
+        const custInp = document.getElementById('cart-customer-search-input');
+        const prodInp = document.getElementById('cart-prod-search-input');
+        if (custInp) custInp.value = '';
+        if (prodInp) prodInp.value = '';
+      }
+    }
+
+    function toggleCartCustomerSearch(e) {
+      if (e && e.stopPropagation) e.stopPropagation();
+      const panel = document.getElementById('cart-customer-search-panel');
+      if (!panel) return;
+      const isHidden = panel.classList.contains('hide');
+      closeAllCartSearchPanels(false);
+      if (isHidden) {
+        panel.classList.remove('hide');
+        const inp = document.getElementById('cart-customer-search-input');
+        if (inp) {
+          inp.value = '';
+          filterCartCustomerOptions('');
+          setTimeout(() => { inp.focus(); panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 20);
+        }
+      }
+    }
+
+    function clearCartCustomerSearch() {
+      const inp = document.getElementById('cart-customer-search-input');
+      if (inp) {
+        inp.value = '';
+        filterCartCustomerOptions('');
+        inp.focus();
+      }
+    }
+
+    function filterCartCustomerOptions(query) {
+      const listEl = document.getElementById('cart-customer-search-list');
+      const countEl = document.getElementById('cart-customer-search-count');
+      if (!listEl) return;
+
+      const allCusts = masterData.customers || [];
+      const rawQ = (query || '').toString().trim().toLowerCase();
+      const tokens = rawQ ? rawQ.split(/\s+/).filter(Boolean) : [];
+      const curSelected = document.getElementById('cart-customer')?.value || '';
+
+      const matches = allCusts.filter(c => {
+        if (tokens.length === 0) return true;
+        const hay = `${c.customer_name || ''} ${c.customer_code || ''} ${c.customer_type || ''} ${c.contact_info || ''}`.toLowerCase();
+        return tokens.every(t => hay.includes(t));
+      });
+
+      if (tokens.length > 0) {
+        const firstTok = tokens[0];
+        matches.sort((a, b) => {
+          const aStart = (a.customer_name || '').toLowerCase().startsWith(firstTok) ? 0 : 1;
+          const bStart = (b.customer_name || '').toLowerCase().startsWith(firstTok) ? 0 : 1;
+          if (aStart !== bStart) return aStart - bStart;
+          return (a.customer_name || '').localeCompare(b.customer_name || '', 'th');
+        });
+      }
+
+      cartCustActiveIdx = matches.length > 0 ? 0 : -1;
+      if (countEl) {
+        countEl.innerText = rawQ ? `พบ ${matches.length} จาก ${allCusts.length} รายชื่อ` : `ทั้งหมด ${allCusts.length} รายชื่อ`;
+      }
+
+      if (matches.length === 0) {
+        listEl.innerHTML = `<div class="p-4 text-center text-slate-400 text-xs">ไม่พบรายชื่อที่ตรงกับ "${escapeHtmlAttr(query)}"</div>`;
+        return;
+      }
+
+      listEl.innerHTML = matches.map((c, idx) => {
+        const isCurrent = curSelected && c.customer_name === curSelected;
+        const isActive = idx === cartCustActiveIdx;
+        return `
+          <button type="button" data-search-kind="customer" data-value="${escapeHtmlAttr(c.customer_name)}" onclick="selectCartCustomerFromEl(this)"
+            class="cart-search-item w-full text-left px-3 py-2 text-xs transition flex items-center justify-between gap-2 ${isActive ? 'bg-emerald-500/20 text-white' : 'hover:bg-slate-800/80 text-slate-200'} ${isCurrent ? 'ring-1 ring-inset ring-amber-400/50' : ''}">
+            <div class="min-w-0 flex-1">
+              <div class="font-semibold truncate">${highlightSearchMatch(c.customer_name, tokens)}</div>
+              <div class="text-[10px] text-slate-400 flex items-center gap-2">
+                ${c.customer_code ? `<span class="font-mono text-cyan-400">${highlightSearchMatch(c.customer_code, tokens)}</span>` : ''}
+                <span>${highlightSearchMatch(c.customer_type || 'ทั่วไป', tokens)}</span>
+              </div>
+            </div>
+            ${isCurrent ? '<span class="text-[10px] text-amber-300 font-semibold flex-shrink-0">เลือกอยู่</span>' : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCartCustomerFromEl(el) {
+      if (!el) return;
+      const val = el.getAttribute('data-value') || '';
+      const custSelect = document.getElementById('cart-customer');
+      if (custSelect) {
+        custSelect.value = val;
+        custSelect.classList.add('ring-2', 'ring-emerald-400/60', 'border-emerald-400');
+        setTimeout(() => custSelect.classList.remove('ring-2', 'ring-emerald-400/60', 'border-emerald-400'), 900);
+      }
+      closeAllCartSearchPanels(false);
+    }
+
+    function toggleCartProductSearch(e) {
+      if (e && e.stopPropagation) e.stopPropagation();
+      const panel = document.getElementById('cart-prod-search-panel');
+      if (!panel) return;
+      const isHidden = panel.classList.contains('hide');
+      closeAllCartSearchPanels(false);
+      if (isHidden) {
+        panel.classList.remove('hide');
+        const inp = document.getElementById('cart-prod-search-input');
+        if (inp) {
+          inp.value = '';
+          filterCartProductOptions('');
+          setTimeout(() => { inp.focus(); panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 20);
+        }
+      }
+    }
+
+    function clearCartProductSearch() {
+      const inp = document.getElementById('cart-prod-search-input');
+      if (inp) {
+        inp.value = '';
+        filterCartProductOptions('');
+        inp.focus();
+      }
+    }
+
+    function filterCartProductOptions(query) {
+      const listEl = document.getElementById('cart-prod-search-list');
+      const countEl = document.getElementById('cart-prod-search-count');
+      if (!listEl) return;
+
+      const allProds = masterData.products || [];
+      const rawQ = (query || '').toString().trim().toLowerCase();
+      const tokens = rawQ ? rawQ.split(/\s+/).filter(Boolean) : [];
+      const curSelected = document.getElementById('cart-prod-select')?.value || '';
+
+      const matches = allProds.filter(p => {
+        if (tokens.length === 0) return true;
+        const hay = `${p.product_code || ''} ${p.product_name || ''} ${p.unit || ''}`.toLowerCase();
+        return tokens.every(t => hay.includes(t));
+      });
+
+      cartProdActiveIdx = matches.length > 0 ? 0 : -1;
+      if (countEl) {
+        countEl.innerText = rawQ ? `พบ ${matches.length} จาก ${allProds.length} รายการ` : `ทั้งหมด ${allProds.length} รายการ`;
+      }
+
+      if (matches.length === 0) {
+        listEl.innerHTML = `<div class="p-4 text-center text-slate-400 text-xs">ไม่พบสินค้าที่ตรงกับ "${escapeHtmlAttr(query)}"</div>`;
+        return;
+      }
+
+      listEl.innerHTML = matches.map((p, idx) => {
+        const qtyRem = getProductStockAvailable(p.product_code, p.product_name);
+        const unitTxt = p.unit || 'แกลลอน';
+        const isCurrent = curSelected && p.product_name === curSelected;
+        const isActive = idx === cartProdActiveIdx;
+        const stockBadge = qtyRem > 0
+          ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono text-[10px] flex-shrink-0">คงเหลือ ${formatMoney(qtyRem)} ${escapeHtmlAttr(unitTxt)}</span>`
+          : `<span class="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30 font-mono text-[10px] flex-shrink-0">หมด 0 ${escapeHtmlAttr(unitTxt)}</span>`;
+
+        return `
+          <button type="button" data-search-kind="product" data-value="${escapeHtmlAttr(p.product_name)}" onclick="selectCartProductFromEl(this)"
+            class="cart-search-item w-full text-left px-3 py-2 text-xs transition flex items-center justify-between gap-2 ${isActive ? 'bg-emerald-500/20 text-white' : 'hover:bg-slate-800/80 text-slate-200'} ${isCurrent ? 'ring-1 ring-inset ring-emerald-400/50' : ''}">
+            <div class="min-w-0 flex-1">
+              <div class="font-semibold truncate">${highlightSearchMatch(p.product_name, tokens)}</div>
+              <div class="text-[10px] text-slate-400 font-mono">${highlightSearchMatch(p.product_code || '', tokens)} · ${escapeHtmlAttr(unitTxt)}</div>
+            </div>
+            ${stockBadge}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCartProductFromEl(el) {
+      if (!el) return;
+      const val = el.getAttribute('data-value') || '';
+      const prodSelect = document.getElementById('cart-prod-select');
+      if (prodSelect) {
+        prodSelect.value = val;
+        onCartProductSelected(prodSelect);
+        prodSelect.classList.add('ring-2', 'ring-emerald-400/60', 'border-emerald-400');
+        setTimeout(() => prodSelect.classList.remove('ring-2', 'ring-emerald-400/60', 'border-emerald-400'), 900);
+      }
+      closeAllCartSearchPanels(false);
+      const qtyInp = document.getElementById('cart-prod-qty');
+      if (qtyInp && !qtyInp.disabled) setTimeout(() => qtyInp.focus(), 20);
+    }
+
+    function onCartSearchKeyDown(e, kind) {
+      const listId = kind === 'customer' ? 'cart-customer-search-list' : 'cart-prod-search-list';
+      const listEl = document.getElementById(listId);
+      if (!listEl) return;
+      const items = Array.from(listEl.querySelectorAll('.cart-search-item'));
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeAllCartSearchPanels(false);
+        return;
+      }
+      if (items.length === 0) return;
+
+      let idx = kind === 'customer' ? cartCustActiveIdx : cartProdActiveIdx;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        idx = (idx + 1) % items.length;
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        idx = (idx - 1 + items.length) % items.length;
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        const target = items[idx >= 0 ? idx : 0];
+        if (target) target.click();
+        return;
+      } else {
+        return;
+      }
+
+      if (kind === 'customer') cartCustActiveIdx = idx;
+      else cartProdActiveIdx = idx;
+
+      items.forEach((btn, i) => {
+        if (i === idx) {
+          btn.classList.add('bg-emerald-500/20', 'text-white');
+          btn.classList.remove('text-slate-200');
+          btn.scrollIntoView({ block: 'nearest' });
+        } else {
+          btn.classList.remove('bg-emerald-500/20', 'text-white');
+          btn.classList.add('text-slate-200');
+        }
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      const custWrap = document.getElementById('cart-customer-picker-wrap');
+      const prodWrap = document.getElementById('cart-prod-picker-wrap');
+      const inCust = custWrap && custWrap.contains(e.target);
+      const inProd = prodWrap && prodWrap.contains(e.target);
+      if (!inCust) document.getElementById('cart-customer-search-panel')?.classList.add('hide');
+      if (!inProd) document.getElementById('cart-prod-search-panel')?.classList.add('hide');
+    });
 
     function onCartProductSelected(selectEl) {
       const opt = selectEl.options[selectEl.selectedIndex];
