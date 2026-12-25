@@ -96,46 +96,254 @@
       font-family: 'JetBrains Mono', monospace !important;
     }
     
+    :root {
+      --th-app-bg: #070b14;
+      --th-app-gradient: radial-gradient(circle at top right, rgba(16, 185, 129, 0.08), transparent 45%);
+      --th-sb-bg: #0a101f;
+      --th-sb-surface: rgba(15, 23, 42, 0.6);
+      --th-sb-border: rgba(30, 41, 59, 0.9);
+      --th-sb-text: #cbd5e1;
+      --th-sb-active-bg: rgba(16, 185, 129, 0.18);
+      --th-sb-active-text: #ffffff;
+      --th-sb-active-border: rgba(16, 185, 129, 0.45);
+      --th-header-bg: rgba(13, 21, 39, 0.95);
+      --th-header-border: rgba(255, 255, 255, 0.08);
+      --th-card-bg: rgba(13, 21, 39, 0.88);
+      --th-card-solid: #0d1527;
+      --th-card-soft: rgba(15, 23, 42, 0.78);
+      --th-card-border: rgba(255, 255, 255, 0.08);
+      --th-card-shadow: 0 12px 32px -12px rgba(2, 6, 23, 0.65);
+      --th-input-bg: rgba(10, 16, 30, 0.85);
+      --th-input-border: rgba(255, 255, 255, 0.14);
+      --th-input-text: #f8fafc;
+      --th-text-main: #f1f5f9;
+      --th-text-sec: #cbd5e1;
+      --th-text-muted: #94a3b8;
+      --th-border: rgba(148, 163, 184, 0.16);
+      --th-table-head-bg: rgba(15, 23, 42, 0.92);
+      --th-table-row-hover: rgba(30, 41, 59, 0.45);
+      --th-accent: #10b981;
+      --th-accent-soft: rgba(16, 185, 129, 0.2);
+      --th-scroll-track: #070b14;
+      --th-scroll-thumb: #1e293b;
+    }
+
     body {
-      background-color: #070b14;
-      color: #f1f5f9;
+      background-color: var(--th-app-bg) !important;
+      color: var(--th-text-main) !important;
       margin: 0;
       padding: 0;
+      transition: background-color 0.25s ease, color 0.2s ease;
     }
-    
+
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #070b14; }
-    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 6px; }
-    ::-webkit-scrollbar-thumb:hover { background: #334155; }
-    
+    ::-webkit-scrollbar-track { background: var(--th-scroll-track) !important; }
+    ::-webkit-scrollbar-thumb { background: var(--th-scroll-thumb) !important; border-radius: 6px; }
+    ::-webkit-scrollbar-thumb:hover { opacity: 0.85; }
+
+    #app-wrapper, .bg-darkbg, #main-content-scroll {
+      background-color: var(--th-app-bg) !important;
+      background-image: var(--th-app-gradient) !important;
+    }
+
+    #sidebar-panel {
+      background-color: var(--th-sb-bg) !important;
+      border-right-color: var(--th-sb-border) !important;
+    }
+
+    body.app-themed .nav-btn.active {
+      background: var(--th-sb-active-bg) !important;
+      color: var(--th-sb-active-text) !important;
+      border: 1px solid var(--th-sb-active-border) !important;
+    }
+
     .glass-panel {
-      background: rgba(13, 21, 39, 0.88);
+      background: var(--th-card-bg) !important;
       backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-color: var(--th-card-border) !important;
+      box-shadow: var(--th-card-shadow) !important;
     }
-    
+
     .glass-header {
-      background: rgba(13, 21, 39, 0.95);
+      background: var(--th-header-bg) !important;
       backdrop-filter: blur(14px);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom-color: var(--th-header-border) !important;
     }
-    
+
     .glass-input {
-      background: rgba(10, 16, 30, 0.8);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: var(--th-input-bg) !important;
+      border-color: var(--th-input-border) !important;
+      color: var(--th-input-text) !important;
       transition: all 0.2s ease;
     }
     .glass-input:focus {
-      background: rgba(15, 23, 42, 0.98);
-      border-color: #10b981;
-      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+      border-color: var(--th-accent) !important;
+      box-shadow: 0 0 0 2px var(--th-accent-soft) !important;
     }
-    
+
+    #modal-transaction-cart > div,
+    #modal-db-status > div,
+    #auth-overlay > div,
+    #page-carbon [class*="from-[#091522]"] {
+      background: var(--th-card-solid) !important;
+      background-image: none !important;
+    }
+
     .loader-overlay {
       position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(7, 11, 20, 0.92); z-index: 9999;
+      background: rgba(7, 11, 20, 0.85); z-index: 9999;
       display: flex; justify-content: center; align-items: center;
       backdrop-filter: blur(10px);
+    }
+
+    body[data-content-mode="dark"] input[type="date"],
+    body[data-content-mode="dark"] select option {
+      color-scheme: dark;
+      background-color: var(--th-card-solid) !important;
+      color: #f8fafc !important;
+    }
+
+    body[data-content-mode="light"] input[type="date"],
+    body[data-content-mode="light"] select option {
+      color-scheme: light;
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+    }
+
+    body.app-themed .swal2-popup {
+      background: var(--th-card-solid) !important;
+      color: var(--th-text-main) !important;
+      border: 1px solid var(--th-border) !important;
+    }
+    body[data-content-mode="light"] .swal2-title,
+    body[data-content-mode="light"] .swal2-html-container {
+      color: #0f172a !important;
+    }
+
+    /* Dark Mode Subsurface Tuning for Rich Atmospheric Themes */
+    body[data-content-mode="dark"] header.glass-header [class~="bg-slate-900"],
+    body[data-content-mode="dark"] header.glass-header [class*="bg-slate-900/"],
+    body[data-content-mode="dark"] #main-content-scroll [class~="bg-slate-900"],
+    body[data-content-mode="dark"] #main-content-scroll [class*="bg-slate-900/"],
+    body[data-content-mode="dark"] #main-content-scroll [class~="bg-slate-950"],
+    body[data-content-mode="dark"] #main-content-scroll [class*="bg-slate-950/"],
+    body[data-content-mode="dark"] .loader-overlay .glass-panel:not(#modal-pdf-preview *) [class~="bg-slate-900"],
+    body[data-content-mode="dark"] .loader-overlay .glass-panel:not(#modal-pdf-preview *) [class*="bg-slate-900/"],
+    body[data-content-mode="dark"] .loader-overlay .glass-panel:not(#modal-pdf-preview *) [class~="bg-slate-950"],
+    body[data-content-mode="dark"] .loader-overlay .glass-panel:not(#modal-pdf-preview *) [class*="bg-slate-950/"] {
+      background-color: var(--th-card-soft) !important;
+    }
+
+    /* Light Mode Comprehensive High-Contrast Adaptation (preserving solid colored buttons, PDF sheet & preview wireframes) */
+    body[data-content-mode="light"] .loader-overlay {
+      background: rgba(15, 23, 42, 0.45);
+    }
+
+    body[data-content-mode="light"] :is(header.glass-header, #main-content-scroll, .loader-overlay .glass-panel) [class~="bg-slate-900"],
+    body[data-content-mode="light"] :is(header.glass-header, #main-content-scroll, .loader-overlay .glass-panel) [class*="bg-slate-900/"],
+    body[data-content-mode="light"] :is(header.glass-header, #main-content-scroll, .loader-overlay .glass-panel) [class~="bg-slate-950"],
+    body[data-content-mode="light"] :is(header.glass-header, #main-content-scroll, .loader-overlay .glass-panel) [class*="bg-slate-950/"] {
+      background-color: var(--th-card-soft) !important;
+    }
+
+    body[data-content-mode="light"] :is(header.glass-header, #main-content-scroll, .loader-overlay .glass-panel) [class~="bg-slate-800"],
+    body[data-content-mode="light"] :is(header.glass-header, #main-content-scroll, .loader-overlay .glass-panel) [class*="bg-slate-800/"] {
+      background-color: rgba(15, 23, 42, 0.06) !important;
+    }
+
+    body[data-content-mode="light"] :is(header.glass-header, #main-content-scroll, .loader-overlay .glass-panel) [class*="border-slate-8"],
+    body[data-content-mode="light"] :is(header.glass-header, #main-content-scroll, .loader-overlay .glass-panel) [class*="border-slate-7"] {
+      border-color: var(--th-border) !important;
+    }
+
+    body[data-content-mode="light"] #main-content-scroll [class*="bg-emerald-950/"] { background-color: rgba(16, 185, 129, 0.09) !important; }
+    body[data-content-mode="light"] #main-content-scroll [class*="bg-rose-950/"] { background-color: rgba(244, 63, 94, 0.08) !important; }
+    body[data-content-mode="light"] #main-content-scroll [class*="bg-amber-950/"] { background-color: rgba(245, 158, 11, 0.10) !important; }
+    body[data-content-mode="light"] #main-content-scroll [class*="bg-teal-950/"] { background-color: rgba(20, 184, 166, 0.09) !important; }
+    body[data-content-mode="light"] #main-content-scroll [class*="bg-sky-950/"],
+    body[data-content-mode="light"] #main-content-scroll [class*="bg-blue-950/"] { background-color: rgba(14, 165, 233, 0.09) !important; }
+    body[data-content-mode="light"] #main-content-scroll [class*="bg-purple-950/"] { background-color: rgba(168, 85, 247, 0.09) !important; }
+    body[data-content-mode="light"] #main-content-scroll [class*="bg-indigo-950/"] { background-color: rgba(99, 102, 241, 0.09) !important; }
+
+    body[data-content-mode="light"] :is(header.glass-header, #main-content-scroll, .loader-overlay .glass-panel) [class~="text-white"]:not(.theme-wireframe):not(.theme-wireframe *) {
+      color: var(--th-text-main) !important;
+    }
+    body[data-content-mode="light"] :is(header.glass-header, #main-content-scroll, .loader-overlay .glass-panel) :is([class~="text-slate-100"], [class~="text-slate-200"], [class~="text-slate-300"]):not(.theme-wireframe):not(.theme-wireframe *) {
+      color: var(--th-text-sec) !important;
+    }
+    body[data-content-mode="light"] :is(header.glass-header, #main-content-scroll, .loader-overlay .glass-panel) :is([class~="text-slate-400"], [class~="text-slate-500"]):not(.theme-wireframe):not(.theme-wireframe *) {
+      color: var(--th-text-muted) !important;
+    }
+
+    body[data-content-mode="light"] :is(header.glass-header, #main-content-scroll, .loader-overlay .glass-panel) :is([class~="text-emerald-300"], [class~="text-emerald-400"]) { color: #047857 !important; }
+    body[data-content-mode="light"] :is(header.glass-header, #main-content-scroll, .loader-overlay .glass-panel) :is([class~="text-teal-300"], [class~="text-teal-400"]) { color: #0f766e !important; }
+    body[data-content-mode="light"] :is(header.glass-header, #main-content-scroll, .loader-overlay .glass-panel) :is([class~="text-rose-300"], [class~="text-rose-400"]) { color: #be123c !important; }
+    body[data-content-mode="light"] :is(header.glass-header, #main-content-scroll, .loader-overlay .glass-panel) :is([class~="text-amber-300"], [class~="text-amber-400"]) { color: #b45309 !important; }
+    body[data-content-mode="light"] :is(header.glass-header, #main-content-scroll, .loader-overlay .glass-panel) :is([class~="text-orange-300"], [class~="text-orange-400"]) { color: #c2410c !important; }
+    body[data-content-mode="light"] :is(header.glass-header, #main-content-scroll, .loader-overlay .glass-panel) :is([class~="text-sky-300"], [class~="text-sky-400"]) { color: #0369a1 !important; }
+    body[data-content-mode="light"] :is(header.glass-header, #main-content-scroll, .loader-overlay .glass-panel) :is([class~="text-blue-300"], [class~="text-blue-400"]) { color: #1d4ed8 !important; }
+    body[data-content-mode="light"] :is(header.glass-header, #main-content-scroll, .loader-overlay .glass-panel) :is([class~="text-cyan-200"], [class~="text-cyan-300"], [class~="text-cyan-400"]) { color: #0e7490 !important; }
+    body[data-content-mode="light"] :is(header.glass-header, #main-content-scroll, .loader-overlay .glass-panel) :is([class~="text-purple-200"], [class~="text-purple-300"], [class~="text-purple-400"]) { color: #6d28d9 !important; }
+    body[data-content-mode="light"] :is(header.glass-header, #main-content-scroll, .loader-overlay .glass-panel) :is([class~="text-indigo-300"], [class~="text-indigo-400"]) { color: #4338ca !important; }
+
+    /* Keep text white inside solid action buttons & badge icons in light mode */
+    body[data-content-mode="light"] :is(.theme-keep-white, [class~="bg-emerald-600"], [class~="bg-emerald-500"], [class~="bg-blue-600"], [class~="bg-blue-500"], [class~="bg-rose-600"], [class~="bg-amber-600"], [class~="bg-purple-600"], [class~="bg-teal-600"], [class~="bg-sky-600"], [class~="bg-indigo-600"], [class~="bg-red-700"], [class~="bg-red-600"], [class~="bg-cyan-600"], [class~="bg-gradient-to-r"], [class~="bg-gradient-to-br"]),
+    body[data-content-mode="light"] :is(.theme-keep-white, [class~="bg-emerald-600"], [class~="bg-emerald-500"], [class~="bg-blue-600"], [class~="bg-blue-500"], [class~="bg-rose-600"], [class~="bg-amber-600"], [class~="bg-purple-600"], [class~="bg-teal-600"], [class~="bg-sky-600"], [class~="bg-indigo-600"], [class~="bg-red-700"], [class~="bg-red-600"], [class~="bg-cyan-600"], [class~="bg-gradient-to-r"], [class~="bg-gradient-to-br"]) * {
+      color: #ffffff !important;
+    }
+
+    body[data-content-mode="light"] #dt-table-head {
+      background-color: var(--th-table-head-bg) !important;
+    }
+    body[data-content-mode="light"] #dt-table-body tr:hover {
+      background-color: var(--th-table-row-hover) !important;
+    }
+    body[data-content-mode="light"] [class*="divide-slate-8"] > :not([hidden]) ~ :not([hidden]) {
+      border-color: var(--th-border) !important;
+    }
+    body[data-content-mode="light"] mark {
+      background: rgba(16, 185, 129, 0.22) !important;
+      color: #065f46 !important;
+      font-weight: 700;
+    }
+
+    /* Full Light Sidebar (e.g. Eco Mint Nature) */
+    body[data-sidebar-mode="light"] #sidebar-panel [class~="text-white"],
+    body[data-sidebar-mode="light"] #sidebar-panel [class~="text-slate-200"],
+    body[data-sidebar-mode="light"] #sidebar-panel [class~="text-slate-300"] {
+      color: #0f172a !important;
+    }
+    body[data-sidebar-mode="light"] #sidebar-panel [class~="text-slate-400"],
+    body[data-sidebar-mode="light"] #sidebar-panel [class~="text-slate-500"] {
+      color: #475569 !important;
+    }
+    body[data-sidebar-mode="light"] #sidebar-panel :is([class~="text-emerald-300"], [class~="text-emerald-400"]) {
+      color: #047857 !important;
+    }
+    body[data-sidebar-mode="light"] #sidebar-panel :is([class~="text-rose-300"], [class~="text-rose-400"]) {
+      color: #be123c !important;
+    }
+    body[data-sidebar-mode="light"] #sidebar-panel [class~="text-amber-300"] {
+      color: #b45309 !important;
+    }
+    body[data-sidebar-mode="light"] #sidebar-panel [class~="bg-slate-800"],
+    body[data-sidebar-mode="light"] #sidebar-panel [class*="bg-slate-900/"] {
+      background-color: rgba(255, 255, 255, 0.72) !important;
+    }
+    body[data-sidebar-mode="light"] #sidebar-panel [class*="border-slate-8"] {
+      border-color: var(--th-sb-border) !important;
+    }
+    body[data-sidebar-mode="light"] #sidebar-panel .nav-btn:hover {
+      background-color: rgba(5, 150, 105, 0.12) !important;
+    }
+    body[data-sidebar-mode="light"] #sidebar-panel [class*="bg-rose-950/"] {
+      background-color: rgba(244, 63, 94, 0.10) !important;
+      border-color: rgba(244, 63, 94, 0.35) !important;
+    }
+
+    body #pdf-printable-content {
+      background: #ffffff !important;
+      color: #0f172a !important;
     }
 
     .hide { display: none !important; }
@@ -238,6 +446,9 @@
   <!-- AUTH / LOGIN OVERLAY -->
   <div id="auth-overlay" class="loader-overlay flex flex-col items-center justify-center p-4">
     <div class="glass-panel w-full max-w-sm sm:max-w-md p-6 sm:p-8 rounded-3xl border border-slate-700/80 shadow-2xl relative overflow-hidden text-center space-y-5 bg-[#090f1d]/95 backdrop-blur-xl">
+      <button type="button" onclick="openThemePickerModal()" title="เลือกธีมและสีสันหน้าต่าง (10 ธีมยอดนิยม)" class="absolute top-4 right-4 w-8 h-8 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-emerald-400 flex items-center justify-center text-xs transition shadow-sm cursor-pointer">
+        <i class="fas fa-palette"></i>
+      </button>
       
       <!-- Brand Logo & Header -->
       <div class="flex flex-col items-center space-y-2.5">
@@ -586,12 +797,18 @@
           </div>
         </div>
 
-        <div class="flex items-center gap-2.5 text-xs">
+        <div class="flex items-center gap-2 text-xs">
           <div onclick="openDbStatusModal()" class="cursor-pointer flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-800 text-slate-300 transition" title="สถานะฐานข้อมูล & Real-time Sync">
             <span id="topbar-sync-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse flex-shrink-0"></span>
             <span class="font-mono text-[10px] md:text-[11px] hidden sm:inline" id="topbar-sync-status">Supabase Cloud Sync: กำลังเชื่อมต่อ...</span>
             <span class="font-mono text-[10px] sm:hidden text-emerald-400 font-bold" id="topbar-sync-status-mobile">...</span>
           </div>
+
+          <button type="button" onclick="openThemePickerModal()" id="btn-theme-picker" title="เลือกธีมและสีสันหน้าต่าง (10 ธีมยอดนิยม)" class="cursor-pointer flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-800 text-slate-200 transition shadow-sm">
+            <span id="topbar-theme-swatch" class="w-2.5 h-2.5 rounded-full bg-emerald-400 border border-white/40 flex-shrink-0"></span>
+            <i class="fas fa-palette text-[11px]" style="color: var(--th-accent, #10b981);"></i>
+            <span class="hidden lg:inline font-semibold text-[11px]">ธีมสี</span>
+          </button>
 
           <div class="flex items-center gap-1.5 pl-1">
             <span class="w-7 h-7 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center font-bold text-xs flex-shrink-0" id="topbar-user-avatar">
@@ -1817,6 +2034,62 @@
     </div>
   </div>
 
+  <!-- 4.11 THEME PICKER MODAL (TOP 10 POPULAR ONLINE THEMES) -->
+  <div id="modal-theme-picker" class="loader-overlay hide p-2 md:p-4">
+    <div class="glass-panel w-full max-w-4xl p-5 md:p-7 rounded-3xl border border-slate-700 shadow-2xl relative max-h-[92vh] flex flex-col">
+      <!-- Header -->
+      <div class="flex items-center justify-between pb-3.5 border-b border-slate-800 flex-shrink-0 gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-400 via-teal-500 to-blue-600 text-white flex items-center justify-center text-lg shadow-lg flex-shrink-0">
+            <i class="fas fa-palette"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-sm md:text-base font-bold text-white truncate">
+              เลือกธีมและสีสันหน้าต่าง (10 ธีมยอดนิยม)
+            </h3>
+            <p class="text-[11px] text-slate-400 font-light truncate">
+              เปลี่ยนโทนสีได้ทันทีแบบเรียลไทม์ พร้อมจดจำธีมที่คุณเลือกไว้อัตโนมัติ
+            </p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('modal-theme-picker')" class="w-8 h-8 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition flex-shrink-0">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <!-- Filter Tabs -->
+      <div class="flex items-center justify-between flex-wrap gap-2 py-3 flex-shrink-0 text-xs">
+        <div id="theme-filter-tabs" class="flex items-center gap-1.5 flex-wrap">
+          <!-- Rendered by JS -->
+        </div>
+        <span class="text-[11px] text-slate-400">
+          กำลังใช้งาน: <strong id="theme-modal-active-label" class="text-emerald-400 font-semibold">Midnight Emerald</strong>
+        </span>
+      </div>
+
+      <!-- Scrollable 10 Themes Grid -->
+      <div id="theme-picker-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 overflow-y-auto custom-scrollbar pr-1 py-1 flex-1">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- Footer -->
+      <div class="pt-3.5 mt-3 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-2.5 flex-shrink-0 text-xs">
+        <div class="flex items-center gap-3 flex-wrap">
+          <span class="text-[11px] text-slate-400 flex items-center gap-1.5">
+            <i class="fas fa-wand-magic-sparkles text-emerald-400"></i>
+            <span>ทุกธีมปรับสีกราฟ ปุ่ม ตาราง และรายการค้นหาให้คมชัดอัตโนมัติ</span>
+          </span>
+          <button type="button" onclick="selectAppTheme('midnight-emerald')" class="text-[11px] text-sky-400 hover:underline font-medium cursor-pointer">
+            รีเซ็ตค่าเริ่มต้น
+          </button>
+        </div>
+        <button type="button" onclick="closeModal('modal-theme-picker')" class="px-6 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-glow-emerald transition">
+          เสร็จสิ้น
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- GLOBAL LOADER -->
   <div id="global-loader" class="loader-overlay hide flex flex-col items-center justify-center space-y-3">
     <div class="w-12 h-12 border-4 border-emerald-500/20 border-t-emerald-500 rounded-full animate-spin"></div>
@@ -1937,7 +2210,7 @@
 
     let pendingUiRefreshAfterModal = false;
     function isAnyModalOpen() {
-      const modalIds = ['modal-transaction-cart', 'modal-generic', 'modal-import', 'modal-logo', 'modal-db-status', 'modal-pdf-preview'];
+      const modalIds = ['modal-transaction-cart', 'modal-generic', 'modal-import', 'modal-logo', 'modal-db-status', 'modal-pdf-preview', 'modal-theme-picker'];
       const hasHtmlModal = modalIds.some(mid => {
         const el = document.getElementById(mid);
         return el && !el.classList.contains('hide');
@@ -4991,20 +5264,584 @@
       }
     }
 
+    // --- 12B. POPULAR 10-THEME SYSTEM ---
+    const APP_THEMES = [
+      {
+        id: 'midnight-emerald',
+        name: 'Midnight Emerald',
+        tag: 'ค่าเริ่มต้น • โหมดมืด',
+        category: 'dark',
+        desc: 'ธีมมืดเขียวมรกตดั้งเดิม ถนอมสายตา คมชัดยามค่ำคืน',
+        contentMode: 'dark',
+        sidebarMode: 'dark',
+        appBg: '#070b14',
+        appGrad: 'radial-gradient(circle at top right, rgba(16, 185, 129, 0.10), transparent 45%)',
+        sbBg: '#0a101f',
+        sbBorder: 'rgba(30, 41, 59, 0.9)',
+        sbActiveBg: 'rgba(16, 185, 129, 0.18)',
+        sbActiveText: '#ffffff',
+        sbActiveBorder: 'rgba(16, 185, 129, 0.45)',
+        headerBg: 'rgba(13, 21, 39, 0.95)',
+        headerBorder: 'rgba(255, 255, 255, 0.08)',
+        cardBg: 'rgba(13, 21, 39, 0.90)',
+        cardSolid: '#0d1527',
+        cardSoft: 'rgba(15, 23, 42, 0.80)',
+        cardBorder: 'rgba(255, 255, 255, 0.08)',
+        cardShadow: '0 12px 32px -12px rgba(2, 6, 23, 0.65)',
+        inputBg: 'rgba(10, 16, 30, 0.85)',
+        inputBorder: 'rgba(255, 255, 255, 0.14)',
+        inputText: '#f8fafc',
+        textMain: '#f1f5f9',
+        textSec: '#cbd5e1',
+        textMuted: '#94a3b8',
+        borderCol: 'rgba(148, 163, 184, 0.16)',
+        accent: '#10b981',
+        accent2: '#06b6d4',
+        accent3: '#f59e0b',
+        bannerGrad: 'linear-gradient(135deg, #065f46, #0d9488, #1d4ed8)',
+        scrollTrack: '#070b14',
+        scrollThumb: '#1e293b'
+      },
+      {
+        id: 'tokyo-night',
+        name: 'Tokyo Night Storm',
+        tag: 'โหมดมืด • ยอดฮิต #1',
+        category: 'dark',
+        desc: 'น้ำเงินครามยามค่ำคืนกรุงโตเกียว ตัดฟ้า-ม่วงนีออน สบายตา',
+        contentMode: 'dark',
+        sidebarMode: 'dark',
+        appBg: '#16161e',
+        appGrad: 'radial-gradient(circle at top right, rgba(122, 162, 247, 0.14), transparent 45%)',
+        sbBg: '#1a1b26',
+        sbBorder: 'rgba(65, 72, 104, 0.55)',
+        sbActiveBg: 'rgba(122, 162, 247, 0.20)',
+        sbActiveText: '#ffffff',
+        sbActiveBorder: 'rgba(122, 162, 247, 0.55)',
+        headerBg: 'rgba(26, 27, 38, 0.94)',
+        headerBorder: 'rgba(122, 162, 247, 0.16)',
+        cardBg: 'rgba(31, 35, 53, 0.92)',
+        cardSolid: '#1f2335',
+        cardSoft: 'rgba(36, 40, 59, 0.85)',
+        cardBorder: 'rgba(122, 162, 247, 0.16)',
+        cardShadow: '0 14px 32px -12px rgba(10, 10, 20, 0.75)',
+        inputBg: 'rgba(22, 22, 30, 0.90)',
+        inputBorder: 'rgba(122, 162, 247, 0.24)',
+        inputText: '#c0caf5',
+        textMain: '#c0caf5',
+        textSec: '#a9b1d6',
+        textMuted: '#787c99',
+        borderCol: 'rgba(122, 162, 247, 0.18)',
+        accent: '#7aa2f7',
+        accent2: '#bb9af7',
+        accent3: '#7dcfff',
+        bannerGrad: 'linear-gradient(135deg, #2b3c70, #5a7de0, #9d7cd8)',
+        scrollTrack: '#16161e',
+        scrollThumb: '#292e42'
+      },
+      {
+        id: 'dracula-aurora',
+        name: 'Dracula Aurora',
+        tag: 'โหมดมืด • นีออนคลาสสิก',
+        category: 'dark',
+        desc: 'โทนเข้มอมม่วงพริ้วไสว ตัดม่วงออร์คิด-ชมพู-เขียวมิ้นต์สุดล้ำ',
+        contentMode: 'dark',
+        sidebarMode: 'dark',
+        appBg: '#191a21',
+        appGrad: 'radial-gradient(circle at top right, rgba(189, 147, 249, 0.14), transparent 45%)',
+        sbBg: '#21222c',
+        sbBorder: 'rgba(98, 114, 164, 0.35)',
+        sbActiveBg: 'rgba(189, 147, 249, 0.20)',
+        sbActiveText: '#ffffff',
+        sbActiveBorder: 'rgba(189, 147, 249, 0.55)',
+        headerBg: 'rgba(33, 34, 44, 0.95)',
+        headerBorder: 'rgba(189, 147, 249, 0.16)',
+        cardBg: 'rgba(40, 42, 54, 0.92)',
+        cardSolid: '#282a36',
+        cardSoft: 'rgba(52, 55, 70, 0.82)',
+        cardBorder: 'rgba(189, 147, 249, 0.18)',
+        cardShadow: '0 14px 32px -12px rgba(10, 8, 20, 0.75)',
+        inputBg: 'rgba(25, 26, 33, 0.92)',
+        inputBorder: 'rgba(189, 147, 249, 0.26)',
+        inputText: '#f8f8f2',
+        textMain: '#f8f8f2',
+        textSec: '#e2e2dc',
+        textMuted: '#a2accf',
+        borderCol: 'rgba(98, 114, 164, 0.28)',
+        accent: '#bd93f9',
+        accent2: '#ff79c6',
+        accent3: '#50fa7b',
+        bannerGrad: 'linear-gradient(135deg, #4c1d95, #bd93f9, #ff79c6)',
+        scrollTrack: '#191a21',
+        scrollThumb: '#44475a'
+      },
+      {
+        id: 'catppuccin-mocha',
+        name: 'Catppuccin Mocha',
+        tag: 'โหมดมืด • พาสเทลนุ่มตา',
+        category: 'dark',
+        desc: 'ธีมมืดพาสเทลอบอุ่นยอดนิยมอันดับต้นของโลก ถนอมสายตาสูงสุด',
+        contentMode: 'dark',
+        sidebarMode: 'dark',
+        appBg: '#181825',
+        appGrad: 'radial-gradient(circle at top right, rgba(166, 227, 161, 0.10), transparent 45%)',
+        sbBg: '#11111b',
+        sbBorder: 'rgba(69, 71, 90, 0.65)',
+        sbActiveBg: 'rgba(166, 227, 161, 0.16)',
+        sbActiveText: '#cdd6f4',
+        sbActiveBorder: 'rgba(166, 227, 161, 0.45)',
+        headerBg: 'rgba(24, 24, 37, 0.94)',
+        headerBorder: 'rgba(166, 227, 161, 0.14)',
+        cardBg: 'rgba(30, 30, 46, 0.94)',
+        cardSolid: '#1e1e2e',
+        cardSoft: 'rgba(49, 50, 68, 0.80)',
+        cardBorder: 'rgba(137, 180, 250, 0.15)',
+        cardShadow: '0 14px 32px -12px rgba(8, 8, 16, 0.7)',
+        inputBg: 'rgba(17, 17, 27, 0.90)',
+        inputBorder: 'rgba(137, 180, 250, 0.22)',
+        inputText: '#cdd6f4',
+        textMain: '#cdd6f4',
+        textSec: '#bac2de',
+        textMuted: '#a6adc8',
+        borderCol: 'rgba(88, 91, 112, 0.45)',
+        accent: '#a6e3a1',
+        accent2: '#89b4fa',
+        accent3: '#fab387',
+        bannerGrad: 'linear-gradient(135deg, #313244, #45475a, #74c7ec)',
+        scrollTrack: '#181825',
+        scrollThumb: '#45475a'
+      },
+      {
+        id: 'nord-arctic',
+        name: 'Nord Arctic Frost',
+        tag: 'โหมดมืด • มินิมอลนอร์ดิก',
+        category: 'dark',
+        desc: 'น้ำเงินเทาหิมะอาร์กติก ตัดฟ้าน้ำแข็ง สะอาด สุขุม ดูแพง',
+        contentMode: 'dark',
+        sidebarMode: 'dark',
+        appBg: '#242933',
+        appGrad: 'radial-gradient(circle at top right, rgba(136, 192, 208, 0.12), transparent 45%)',
+        sbBg: '#2e3440',
+        sbBorder: 'rgba(76, 86, 106, 0.7)',
+        sbActiveBg: 'rgba(136, 192, 208, 0.18)',
+        sbActiveText: '#eceff4',
+        sbActiveBorder: 'rgba(136, 192, 208, 0.50)',
+        headerBg: 'rgba(46, 52, 64, 0.94)',
+        headerBorder: 'rgba(136, 192, 208, 0.18)',
+        cardBg: 'rgba(59, 66, 82, 0.88)',
+        cardSolid: '#3b4252',
+        cardSoft: 'rgba(67, 76, 94, 0.82)',
+        cardBorder: 'rgba(136, 192, 208, 0.18)',
+        cardShadow: '0 14px 32px -12px rgba(15, 20, 30, 0.65)',
+        inputBg: 'rgba(46, 52, 64, 0.92)',
+        inputBorder: 'rgba(136, 192, 208, 0.25)',
+        inputText: '#eceff4',
+        textMain: '#eceff4',
+        textSec: '#e5e9f0',
+        textMuted: '#d8dee9',
+        borderCol: 'rgba(76, 86, 106, 0.65)',
+        accent: '#88c0d0',
+        accent2: '#81a1c1',
+        accent3: '#ebcb8b',
+        bannerGrad: 'linear-gradient(135deg, #2e3440, #4c566a, #5e81ac)',
+        scrollTrack: '#242933',
+        scrollThumb: '#4c566a'
+      },
+      {
+        id: 'github-dark-pro',
+        name: 'GitHub Dark Pro',
+        tag: 'โหมดมืด • โปรโมเดิร์น',
+        category: 'dark',
+        desc: 'โทนเข้มมาตรฐานสากล คมชัดระดับมืออาชีพ อ่านตาราง-ตัวเลขง่าย',
+        contentMode: 'dark',
+        sidebarMode: 'dark',
+        appBg: '#0d1117',
+        appGrad: 'radial-gradient(circle at top right, rgba(47, 129, 247, 0.10), transparent 45%)',
+        sbBg: '#010409',
+        sbBorder: 'rgba(48, 54, 61, 0.9)',
+        sbActiveBg: 'rgba(47, 129, 247, 0.18)',
+        sbActiveText: '#f0f6fc',
+        sbActiveBorder: 'rgba(47, 129, 247, 0.50)',
+        headerBg: 'rgba(22, 27, 34, 0.94)',
+        headerBorder: 'rgba(48, 54, 61, 0.9)',
+        cardBg: 'rgba(22, 27, 34, 0.94)',
+        cardSolid: '#161b22',
+        cardSoft: 'rgba(33, 38, 45, 0.85)',
+        cardBorder: 'rgba(48, 54, 61, 0.9)',
+        cardShadow: '0 14px 32px -12px rgba(1, 4, 9, 0.8)',
+        inputBg: 'rgba(13, 17, 23, 0.92)',
+        inputBorder: 'rgba(48, 54, 61, 0.95)',
+        inputText: '#e6edf3',
+        textMain: '#e6edf3',
+        textSec: '#c9d1d9',
+        textMuted: '#8b949e',
+        borderCol: 'rgba(48, 54, 61, 0.9)',
+        accent: '#2f81f7',
+        accent2: '#3fb950',
+        accent3: '#d29922',
+        bannerGrad: 'linear-gradient(135deg, #0d1117, #1f6feb, #238636)',
+        scrollTrack: '#0d1117',
+        scrollThumb: '#30363d'
+      },
+      {
+        id: 'env-safety-portal',
+        name: 'Env & Safety Portal',
+        tag: 'แนะนำ • ผสมแถบเข้ม',
+        category: 'light',
+        desc: 'ต้นแบบพอร์ทัล • แถบข้างเข้ม พื้นหลังสว่างสะอาดตา อ่านง่ายมาก',
+        contentMode: 'light',
+        sidebarMode: 'dark',
+        appBg: '#f1f5f9',
+        appGrad: 'radial-gradient(circle at top right, rgba(16, 185, 129, 0.08), transparent 45%)',
+        sbBg: '#07131f',
+        sbBorder: 'rgba(30, 41, 59, 0.9)',
+        sbActiveBg: 'rgba(16, 185, 129, 0.20)',
+        sbActiveText: '#ffffff',
+        sbActiveBorder: 'rgba(16, 185, 129, 0.55)',
+        headerBg: 'rgba(255, 255, 255, 0.94)',
+        headerBorder: 'rgba(15, 23, 42, 0.10)',
+        cardBg: 'rgba(255, 255, 255, 0.96)',
+        cardSolid: '#ffffff',
+        cardSoft: '#f8fafc',
+        cardBorder: 'rgba(15, 23, 42, 0.10)',
+        cardShadow: '0 8px 24px -10px rgba(15, 23, 42, 0.10)',
+        inputBg: '#f8fafc',
+        inputBorder: 'rgba(15, 23, 42, 0.16)',
+        inputText: '#0f172a',
+        textMain: '#0f172a',
+        textSec: '#334155',
+        textMuted: '#64748b',
+        borderCol: 'rgba(15, 23, 42, 0.12)',
+        tableHeadBg: '#f1f5f9',
+        tableRowHover: '#f8fafc',
+        accent: '#10b981',
+        accent2: '#0284c7',
+        accent3: '#f97316',
+        bannerGrad: 'linear-gradient(135deg, #047857, #0d9488, #1d4ed8)',
+        scrollTrack: '#e2e8f0',
+        scrollThumb: '#cbd5e1'
+      },
+      {
+        id: 'ocean-sky-portal',
+        name: 'Ocean Sky Clarity',
+        tag: 'สว่าง • ฟ้าสดใส',
+        category: 'light',
+        desc: 'โทนฟ้า-น้ำเงินคลีน แถบข้างน้ำเงินลึก พื้นหลังสว่างหรูหราสบายตา',
+        contentMode: 'light',
+        sidebarMode: 'dark',
+        appBg: '#eff6ff',
+        appGrad: 'radial-gradient(circle at top right, rgba(14, 165, 233, 0.12), transparent 45%)',
+        sbBg: '#091b3a',
+        sbBorder: 'rgba(30, 58, 138, 0.55)',
+        sbActiveBg: 'rgba(14, 165, 233, 0.22)',
+        sbActiveText: '#ffffff',
+        sbActiveBorder: 'rgba(56, 189, 248, 0.55)',
+        headerBg: 'rgba(255, 255, 255, 0.94)',
+        headerBorder: 'rgba(2, 132, 199, 0.14)',
+        cardBg: 'rgba(255, 255, 255, 0.96)',
+        cardSolid: '#ffffff',
+        cardSoft: '#f0f7ff',
+        cardBorder: 'rgba(2, 132, 199, 0.14)',
+        cardShadow: '0 8px 24px -10px rgba(2, 132, 199, 0.12)',
+        inputBg: '#f8fbff',
+        inputBorder: 'rgba(2, 132, 199, 0.22)',
+        inputText: '#0f172a',
+        textMain: '#0f172a',
+        textSec: '#1e3a5f',
+        textMuted: '#64748b',
+        borderCol: 'rgba(2, 132, 199, 0.14)',
+        tableHeadBg: '#e0f2fe',
+        tableRowHover: '#f0f9ff',
+        accent: '#0284c7',
+        accent2: '#2563eb',
+        accent3: '#06b6d4',
+        bannerGrad: 'linear-gradient(135deg, #1d4ed8, #0284c7, #06b6d4)',
+        scrollTrack: '#dbeafe',
+        scrollThumb: '#93c5fd'
+      },
+      {
+        id: 'sunset-blossom',
+        name: 'Sunset Blossom',
+        tag: 'สว่าง • สีสันสดใส',
+        category: 'light',
+        desc: 'สีสันสดใส ม่วง-ชมพู-ส้มพีช แถบข้างม่วงเข้ม พื้นสว่างมีชีวิตชีวา',
+        contentMode: 'light',
+        sidebarMode: 'dark',
+        appBg: '#fdf6fa',
+        appGrad: 'radial-gradient(circle at top right, rgba(236, 72, 153, 0.10), transparent 45%)',
+        sbBg: '#1c0f2e',
+        sbBorder: 'rgba(109, 40, 217, 0.45)',
+        sbActiveBg: 'rgba(236, 72, 153, 0.22)',
+        sbActiveText: '#ffffff',
+        sbActiveBorder: 'rgba(236, 72, 153, 0.55)',
+        headerBg: 'rgba(255, 255, 255, 0.94)',
+        headerBorder: 'rgba(168, 85, 247, 0.14)',
+        cardBg: 'rgba(255, 255, 255, 0.97)',
+        cardSolid: '#ffffff',
+        cardSoft: '#fdf2f8',
+        cardBorder: 'rgba(168, 85, 247, 0.14)',
+        cardShadow: '0 8px 24px -10px rgba(168, 85, 247, 0.12)',
+        inputBg: '#fff9fc',
+        inputBorder: 'rgba(168, 85, 247, 0.22)',
+        inputText: '#1f1635',
+        textMain: '#1f1635',
+        textSec: '#3b2d59',
+        textMuted: '#6b5c82',
+        borderCol: 'rgba(168, 85, 247, 0.14)',
+        tableHeadBg: '#fae8ff',
+        tableRowHover: '#fdf4ff',
+        accent: '#a855f7',
+        accent2: '#ec4899',
+        accent3: '#f97316',
+        bannerGrad: 'linear-gradient(135deg, #7c3aed, #ec4899, #f97316)',
+        scrollTrack: '#fce7f3',
+        scrollThumb: '#f0abfc'
+      },
+      {
+        id: 'eco-mint-nature',
+        name: 'Eco Mint & Notion Light',
+        tag: 'สว่างทั้งหมด • รักษ์โลก',
+        category: 'light',
+        desc: 'สว่างสดชื่นทั้งหน้าจอ โทนเขียวมิ้นต์-ขาวสะอาดตา เหมาะกับงานคลัง',
+        contentMode: 'light',
+        sidebarMode: 'light',
+        appBg: '#f0fdf7',
+        appGrad: 'radial-gradient(circle at top right, rgba(16, 185, 129, 0.10), transparent 45%)',
+        sbBg: '#e4faef',
+        sbBorder: 'rgba(5, 150, 105, 0.18)',
+        sbActiveBg: 'rgba(16, 185, 129, 0.18)',
+        sbActiveText: '#065f46',
+        sbActiveBorder: 'rgba(5, 150, 105, 0.45)',
+        headerBg: 'rgba(255, 255, 255, 0.94)',
+        headerBorder: 'rgba(5, 150, 105, 0.14)',
+        cardBg: 'rgba(255, 255, 255, 0.97)',
+        cardSolid: '#ffffff',
+        cardSoft: '#ecfdf5',
+        cardBorder: 'rgba(5, 150, 105, 0.14)',
+        cardShadow: '0 8px 24px -10px rgba(5, 150, 105, 0.10)',
+        inputBg: '#f8fffc',
+        inputBorder: 'rgba(5, 150, 105, 0.22)',
+        inputText: '#064e3b',
+        textMain: '#0f172a',
+        textSec: '#1e293b',
+        textMuted: '#475569',
+        borderCol: 'rgba(5, 150, 105, 0.15)',
+        tableHeadBg: '#dcfce7',
+        tableRowHover: '#f0fdf4',
+        accent: '#059669',
+        accent2: '#14b8a6',
+        accent3: '#84cc16',
+        bannerGrad: 'linear-gradient(135deg, #059669, #10b981, #0d9488)',
+        scrollTrack: '#dcfce7',
+        scrollThumb: '#86efac'
+      }
+    ];
+
+    let currentThemeId = localStorage.getItem('spa_selected_theme') || 'midnight-emerald';
+    let currentThemeModalFilter = 'all';
+
+    function getActiveTheme() {
+      return APP_THEMES.find(t => t.id === currentThemeId) || APP_THEMES[0];
+    }
+
+    function applyAppTheme(themeId, refreshViews = true) {
+      const th = APP_THEMES.find(t => t.id === themeId) || APP_THEMES[0];
+      currentThemeId = th.id;
+      localStorage.setItem('spa_selected_theme', th.id);
+
+      const root = document.documentElement;
+      root.style.setProperty('--th-app-bg', th.appBg);
+      root.style.setProperty('--th-app-gradient', th.appGrad);
+      root.style.setProperty('--th-sb-bg', th.sbBg);
+      root.style.setProperty('--th-sb-border', th.sbBorder);
+      root.style.setProperty('--th-sb-active-bg', th.sbActiveBg);
+      root.style.setProperty('--th-sb-active-text', th.sbActiveText);
+      root.style.setProperty('--th-sb-active-border', th.sbActiveBorder);
+      root.style.setProperty('--th-header-bg', th.headerBg);
+      root.style.setProperty('--th-header-border', th.headerBorder);
+      root.style.setProperty('--th-card-bg', th.cardBg);
+      root.style.setProperty('--th-card-solid', th.cardSolid);
+      root.style.setProperty('--th-card-soft', th.cardSoft);
+      root.style.setProperty('--th-card-border', th.cardBorder);
+      root.style.setProperty('--th-card-shadow', th.cardShadow);
+      root.style.setProperty('--th-input-bg', th.inputBg);
+      root.style.setProperty('--th-input-border', th.inputBorder);
+      root.style.setProperty('--th-input-text', th.inputText);
+      root.style.setProperty('--th-text-main', th.textMain);
+      root.style.setProperty('--th-text-sec', th.textSec);
+      root.style.setProperty('--th-text-muted', th.textMuted);
+      root.style.setProperty('--th-border', th.borderCol);
+      root.style.setProperty('--th-table-head-bg', th.tableHeadBg || 'rgba(15, 23, 42, 0.92)');
+      root.style.setProperty('--th-table-row-hover', th.tableRowHover || 'rgba(30, 41, 59, 0.45)');
+      root.style.setProperty('--th-accent', th.accent);
+      root.style.setProperty('--th-accent-soft', th.accent + '33');
+      root.style.setProperty('--th-scroll-track', th.scrollTrack);
+      root.style.setProperty('--th-scroll-thumb', th.scrollThumb);
+
+      if (document.body) {
+        document.body.classList.add('app-themed');
+        document.body.setAttribute('data-theme-id', th.id);
+        document.body.setAttribute('data-content-mode', th.contentMode);
+        document.body.setAttribute('data-sidebar-mode', th.sidebarMode);
+      }
+
+      if (typeof Chart !== 'undefined' && Chart.defaults) {
+        Chart.defaults.color = th.contentMode === 'light' ? '#334155' : '#cbd5e1';
+      }
+
+      const swatchEl = document.getElementById('topbar-theme-swatch');
+      if (swatchEl) swatchEl.style.backgroundColor = th.accent;
+
+      const activeLbl = document.getElementById('theme-modal-active-label');
+      if (activeLbl) activeLbl.innerText = th.name;
+
+      renderThemePickerGrid();
+
+      if (refreshViews && (activePage === 'dashboard' || activePage === 'carbon')) {
+        renderActivePage();
+      }
+    }
+
+    function openThemePickerModal() {
+      renderThemePickerGrid();
+      openModal('modal-theme-picker');
+    }
+
+    function setThemeModalFilter(filter) {
+      currentThemeModalFilter = filter || 'all';
+      renderThemePickerGrid();
+    }
+
+    function selectAppTheme(themeId) {
+      applyAppTheme(themeId, true);
+      const th = getActiveTheme();
+      const btn = document.getElementById('topbar-theme-swatch');
+      if (btn) btn.style.backgroundColor = th.accent;
+    }
+
+    function renderThemePickerGrid() {
+      const grid = document.getElementById('theme-picker-grid');
+      const tabsEl = document.getElementById('theme-filter-tabs');
+      if (!grid) return;
+
+      const darkCount = APP_THEMES.filter(t => t.category === 'dark').length;
+      const lightCount = APP_THEMES.filter(t => t.category === 'light').length;
+
+      if (tabsEl) {
+        const tabs = [
+          { key: 'all', label: `ทั้งหมด (${APP_THEMES.length})` },
+          { key: 'dark', label: `โหมดมืด (${darkCount})` },
+          { key: 'light', label: `สว่าง & ผสม (${lightCount})` }
+        ];
+        tabsEl.innerHTML = tabs.map(tb => {
+          const active = currentThemeModalFilter === tb.key;
+          return `<button type="button" onclick="setThemeModalFilter('${tb.key}')" class="px-3 py-1 rounded-xl text-[11px] font-semibold border transition cursor-pointer ${active ? 'bg-emerald-600 border-emerald-500 text-white shadow-sm' : 'bg-slate-800/80 border-slate-700 text-slate-300 hover:bg-slate-700'}">${tb.label}</button>`;
+        }).join('');
+      }
+
+      const items = currentThemeModalFilter === 'all'
+        ? APP_THEMES
+        : APP_THEMES.filter(t => t.category === currentThemeModalFilter);
+
+      grid.innerHTML = items.map((t, idx) => {
+        const isActive = t.id === currentThemeId;
+        const borderStyle = isActive
+          ? `border: 2px solid ${t.accent}; box-shadow: 0 0 0 2px ${t.accent}33, 0 10px 25px -10px ${t.accent}66;`
+          : `border: 1px solid rgba(148, 163, 184, 0.22);`;
+        const wireTextBg = t.contentMode === 'light' ? '#e2e8f0' : '#475569';
+        const wireInnerBg = t.contentMode === 'light' ? '#f8fafc' : t.appBg;
+        const rankNum = APP_THEMES.findIndex(x => x.id === t.id) + 1;
+
+        return `
+          <div onclick="selectAppTheme('${t.id}')" style="${borderStyle}" class="rounded-2xl p-3 bg-slate-900/70 hover:bg-slate-800/80 transition cursor-pointer flex flex-col gap-2.5 select-none">
+            <!-- Mini Interactive Preview matching wireframe style -->
+            <div class="theme-wireframe h-24 rounded-xl p-2 flex gap-2 overflow-hidden" style="background: ${wireInnerBg}; border: 1px solid ${t.borderCol};">
+              <!-- Mini Sidebar -->
+              <div class="w-9 rounded-lg p-1.5 flex flex-col gap-1.5 flex-shrink-0" style="background: ${t.sbBg}; border: 1px solid ${t.sbBorder};">
+                <div class="w-5 h-5 rounded-md mx-auto" style="background: ${t.accent};"></div>
+                <div class="w-full h-1.5 rounded-full" style="background: ${t.accent}; opacity: 0.9;"></div>
+                <div class="w-4/5 h-1.5 rounded-full" style="background: ${t.accent3}; opacity: 0.85;"></div>
+                <div class="w-full h-1.5 rounded-full" style="background: ${t.accent2}; opacity: 0.85;"></div>
+              </div>
+              <!-- Mini Main Viewport -->
+              <div class="flex-1 flex flex-col gap-1.5 min-w-0">
+                <!-- Gradient Header Bar -->
+                <div class="h-6 rounded-lg px-2 flex items-center justify-between flex-shrink-0" style="background: ${t.bannerGrad};">
+                  <span class="h-2 w-16 rounded-full" style="background: rgba(255,255,255,0.92);"></span>
+                  <span class="h-2.5 w-5 rounded-md" style="background: rgba(255,255,255,0.92);"></span>
+                </div>
+                <!-- 3 Mini KPI Cards -->
+                <div class="grid grid-cols-3 gap-1.5 flex-1">
+                  <div class="rounded-lg p-1.5 flex flex-col justify-between" style="background: ${t.cardSolid}; border: 1px solid ${t.cardBorder}; border-top: 2px solid ${t.accent};">
+                    <span class="w-3 h-3 rounded" style="background: ${t.accent};"></span>
+                    <span class="w-full h-1 rounded-full" style="background: ${wireTextBg};"></span>
+                  </div>
+                  <div class="rounded-lg p-1.5 flex flex-col justify-between" style="background: ${t.cardSolid}; border: 1px solid ${t.cardBorder}; border-top: 2px solid ${t.accent2};">
+                    <span class="w-3 h-3 rounded" style="background: ${t.accent2};"></span>
+                    <span class="w-full h-1 rounded-full" style="background: ${wireTextBg};"></span>
+                  </div>
+                  <div class="rounded-lg p-1.5 flex flex-col justify-between" style="background: ${t.cardSolid}; border: 1px solid ${t.cardBorder}; border-top: 2px solid ${t.accent3};">
+                    <span class="w-3 h-3 rounded" style="background: ${t.accent3};"></span>
+                    <span class="w-full h-1 rounded-full" style="background: ${wireTextBg};"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Theme Info -->
+            <div class="space-y-1 px-0.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-white truncate">${rankNum}. ${t.name}</span>
+                ${isActive
+                  ? `<span class="theme-keep-white w-6 h-6 rounded-full flex items-center justify-center text-white text-[11px] flex-shrink-0 shadow-sm" style="background: ${t.accent};"><i class="fas fa-check"></i></span>`
+                  : `<span class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-[9px] font-semibold text-slate-300 flex-shrink-0">${t.tag}</span>`}
+              </div>
+              <p class="text-[11px] text-slate-400 leading-snug line-clamp-2">${t.desc}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function renderChart(canvasId, type, data, extraOptions = {}) {
       if (chartInstances[canvasId]) {
         chartInstances[canvasId].destroy();
       }
       const ctx = document.getElementById(canvasId)?.getContext('2d');
       if (!ctx) return;
+
+      const th = getActiveTheme();
+      const isLight = th && th.contentMode === 'light';
+      const tickCol = isLight ? '#334155' : '#cbd5e1';
+      const gridCol = isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(255, 255, 255, 0.06)';
+      const borderCol = isLight ? (th.cardSolid || '#ffffff') : (th.cardSolid || '#0d1527');
+
+      if (data && Array.isArray(data.datasets) && (type === 'doughnut' || type === 'pie')) {
+        data.datasets.forEach(ds => {
+          if (ds.borderColor === '#0d1527') ds.borderColor = borderCol;
+        });
+      }
+
+      const opts = {
+        responsive: true,
+        maintainAspectRatio: false,
+        ...extraOptions
+      };
+
+      if (opts.scales) {
+        Object.keys(opts.scales).forEach(axisKey => {
+          const ax = opts.scales[axisKey];
+          if (ax && ax.grid && ax.grid.color) ax.grid.color = gridCol;
+          if (ax && ax.ticks) ax.ticks.color = tickCol;
+        });
+      }
+      if (opts.plugins && opts.plugins.legend && opts.plugins.legend.labels) {
+        opts.plugins.legend.labels.color = tickCol;
+      }
+
       chartInstances[canvasId] = new Chart(ctx, {
         type: type,
         data: data,
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          ...extraOptions
-        }
+        options: opts
       });
     }
 
@@ -9523,6 +10360,7 @@ GRANT ALL ON TABLE app_users TO anon, authenticated, service_role;`;
     });
 
     window.addEventListener('DOMContentLoaded', () => {
+      applyAppTheme(currentThemeId, false);
       applyLogosToUi();
       initAuth();
     });
